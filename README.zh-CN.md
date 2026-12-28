@@ -16,6 +16,7 @@
 [![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
+[![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor)
 
 **[下载 v1.0.0 源码](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[提交问题反馈](https://github.com/CJstate/ai-interview-coach/issues)** &nbsp;·&nbsp; **[English README](README.md)**
 
