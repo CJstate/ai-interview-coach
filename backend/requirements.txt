@@ -15,9 +15,11 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 
 # Computer vision
-mediapipe==0.10.9
+# mediapipe >=0.10.31 supports NumPy 2.x and publishes Linux/Windows/macOS wheels for Python 3.10-3.12.
+# (Older 0.10.15-0.10.21 pins require numpy<2 and 0.10.9 lacks current Linux wheels.)
+mediapipe>=0.10.31,<0.11
 # mediapipe depends on opencv-contrib-python; do NOT also pin opencv-python to avoid clobbering cv2.
-numpy>=2.0.2
+numpy>=2.0.2,<3
 
 # Speech transcription
 faster-whisper>=1.2.1
