@@ -1,0 +1,225 @@
+<div align="center">
+
+<img src="docs/brand/logo.svg" width="84" alt="AI Interview Coach logo" />
+
+# AI Interview Coach
+
+**Practice on your resume. Get scored on substance. Walk in ready.**
+
+An **open-source, local-first AI mock interview coach** — resume-tailored questions, spoken interviewer voice, local Whisper speech-to-text, STAR rubric scoring, AI benchmark rewrites, and real progress tracking.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases)
+[![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
+[![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
+
+**[▶ Watch the 1080p demo video](https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4)** &nbsp;·&nbsp; **[Download v1.0.0](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)**
+
+<a href="https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4">
+  <img src="docs/media/demo.gif" alt="AI Interview Coach — real product demo" width="920" />
+</a>
+
+<sub>100% real product UI &amp; real LLM outputs shown above. Demo resume (Alex Rivera) is fictional. English &amp; 中文 supported.</sub>
+
+</div>
+
+---
+
+> **中文简介**：本地优先的 AI 模拟面试教练——简历定向出题（中英双语）、Edge 神经语音面试官、本地 Whisper 语音转写、视线与姿态分析、STAR 评分与 AI 高分示范改写。无需账号、无付费墙、MIT 开源。
+
+## Preview
+
+| Resume-grounded setup & role match | Resume-tailored Drill (voice, no camera) |
+|---|---|
+| ![New Interview](docs/screenshots/hero.png) | ![Drill](docs/screenshots/drill-studio.png) |
+
+| AI Ideal Answer Rewrite (STAR breakdown) | Live progress Dashboard |
+|---|---|
+| ![AI Ideal Answer Rewrite](docs/screenshots/report-rewrite.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+---
+
+## Why try it
+
+- **Practice with a real interviewer feel** — 3D/landmark visual telemetry, a live timer capsule, spoken questions, per-answer follow-ups, and a debrief report.
+- **Resume-aware questioning** — Upload a PDF / DOCX / TXT resume and the LLM grounds questions in your real internships and projects (no awkward 「介绍一下你提到的课程」 generic prompts), falling back to a curated bank when no resume is uploaded.
+- **Drill mode (专项练习)** — One question, one answer, one score in about two minutes. No camera needed. Behavioural or technical tracks, resume-driven or general.
+- **Multimodal scoring** — STAR content quality + vision (eye contact, head stability, facial engagement, composure) + audio (words-per-minute pacing, filler words, fluency).
+- **Actionable rewrite, not just a score** — Per-question strengths and improvements, plus a 95+ benchmark ideal answer rewrite.
+- **Dashboard & History bound to real data** — Analytics reflect your actual interview history in real time and clear when you delete sessions. No demo data pretending to be yours.
+- **Bring any LLM** — 23 built-in providers (NVIDIA NIM, OpenAI, Claude, Gemini, DeepSeek, Qwen, Kimi, Groq, OpenRouter, Ollama, LM Studio…) plus unlimited custom OpenAI-compatible endpoints.
+- **100% free & MIT** — No accounts, no paywall, no tracking pixels.
+
+---
+
+## Tech stack (matches the code, not an old draft)
+
+| Layer | What is actually used |
+|---|---|
+| Frontend | React 18, Vite 7, Tailwind CSS, Three.js / R3F, GSAP, Recharts |
+| Face tracking (browser) | `@mediapipe/tasks-vision` `FaceLandmarker` (468 points, local `.task` model bundled in `frontend/public/models/`) |
+| Backend | Python 3.10–3.11, FastAPI (`backend_app.main:app`), SQLAlchemy 2.0, SQLite (WAL mode) |
+| Speech-to-text | `faster-whisper` running locally on CPU (models cached inside `backend/.cache/`), optional `ffmpeg` normalisation |
+| Text-to-speech | **Microsoft Edge Neural TTS (`edge-tts`)** streamed over HTTP and played via MediaSource Extensions (MSE), with a backend serial priority queue for low latency and prefetching |
+| Vision scoring (server) | MediaPipe + OpenCV on uploaded clips |
+| LLM | Any OpenAI-compatible `/v1/chat/completions` endpoint via the `openai` Python SDK |
+
+### Privacy & network calls — stated honestly
+
+This app is **local-first for media**, not air-gapped:
+
+- **Stays on your machine:** recorded webcam video, facial landmarks, whisper transcription, and the SQLite database (`data/interview_coach.db`). Recorded clips and resumes are deleted from disk when you delete the corresponding session or clear history.
+- **Leaves your machine:**
+  1. **Question text → Microsoft Edge TTS** (`speech.platform.bing.com`) to synthesise the interviewer's voice. Requires internet. If Edge TTS is unreachable, the app falls back to your browser's built-in voice.
+  2. **Prompts (resume excerpts, transcripts, job description) → the LLM provider you select in Settings.** You can point it at a **local Ollama / LM Studio** server to keep prompts on-device too.
+  3. **Fonts:** Google Fonts (`Inter`, `JetBrains Mono`, `Noto Sans SC`) are loaded in `index.html`, with system font fallbacks if offline.
+- **Keys:** API keys you paste into Settings are saved in `backend/data/llm_config.json` (gitignored, plain text — this is a single-user local app) and are **never returned by any API response**. Do not expose port `8000` to a LAN or the public internet.
+
+---
+
+## Quick start
+
+Prerequisites: **Python 3.10 or 3.11** (recommended: 3.11), **Node.js 18+**, and `ffmpeg` on `PATH` (optional; PyAV handles decoding when `ffmpeg` is absent). Set `FFMPEG_PATH` if your `ffmpeg.exe` lives somewhere non-standard.
+
+### Option A — One-click launch (Windows)
+
+1. Double-click **`start.bat`**. On the first run it creates `backend/venv`, installs Python and npm dependencies, and copies `.env.example` to `.env`.
+2. Two terminal windows open (backend on `http://127.0.0.1:8000`, frontend on `http://localhost:5173`).
+3. Open **<http://localhost:5173>**.
+
+On macOS / Linux (after running `chmod +x setup.sh start.sh`):
+
+```bash
+./setup.sh     # creates backend/venv, installs requirements.txt and npm packages, writes .env
+./start.sh     # starts backend_app.main:app on 127.0.0.1:8000 and Vite on 5173
+```
+
+### Option B — Manual commands
+
+```bash
+# Terminal 1 — backend (run inside backend/)
+cd backend
+python -m venv venv
+source venv/bin/activate          # Windows PowerShell: .\venv\Scripts\Activate.ps1
+                                  # Windows CMD:        .\venv\Scripts\activate.bat
+pip install -r requirements.txt
+python -m uvicorn backend_app.main:app --host 127.0.0.1 --port 8000
+```
+
+```bash
+# Terminal 2 — frontend (run inside frontend/)
+cd frontend
+npm install
+npm run dev
+```
+
+> **Important:** Always start the backend with **`backend_app.main:app`**. The repository also contains `backend/app/`, which holds the shared AI service modules (`transcription_service`, `content_service`, prompts, config) reused by `backend_app`, plus a legacy `app.main:app` FastAPI entry point that **does not** expose the interview, drill, TTS, or LLM routers. Starting `app.main:app` will produce 404s.
+>
+> Verify the right server is running: `curl http://localhost:8000/api/health` should report `"service": "ai-interview-coach"` and `"api": "backend_app"`.
+
+On first run:
+- SQLite tables are created automatically in `data/interview_coach.db` (at the repository root).
+- The MediaPipe server-side face model (`backend/models/face_landmarker.task`) downloads once on first server-side analysis.
+- The faster-whisper model downloads once into `backend/.cache/huggingface/`. The code default is `base.en` (English only); for **Chinese or mixed-language interviews**, set `WHISPER_MODEL=small` (or `base`) in `backend/.env`.
+
+---
+
+## Configure an AI provider
+
+1. Open **Settings**: <http://localhost:5173/settings>
+2. Choose a provider, paste your API key, click **Test Connection**, then set the provider and model as active.
+
+Key resolution order: **Settings UI (`llm_config.json`) → environment variable → `backend/.env`**.
+
+`nvidia_nim` is the default provider and defaults to `nvidia/nemotron-3-super-120b-a12b` (`nvidia/nemotron-3-ultra-550b-a55b` is also listed as a curated option). Model lists are fetched live from `GET {base_url}/models` and cached, with curated fallbacks.
+
+For local, zero-API-cost inference, select **Ollama** (`http://localhost:11434/v1`) or **LM Studio** in Settings — no API key needed.
+
+---
+
+## Environment variables
+
+`backend/.env` is optional — copy `backend/.env.example` to get started.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./data/interview_coach.db` (at repo root) | SQLite path (relative paths resolve from the repo root) |
+| `WHISPER_MODEL` | `base.en` (code default; set `small` in `.env` for Chinese + English) | faster-whisper model size (`base.en` only handles English) |
+| `CONTENT_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b` (fallback when none selected in UI) | Fallback model for `backend_app` LLM calls (`nvidia_nim` default) |
+| `CONTENT_MAX_TOKENS` | `1600` | Max tokens for content scoring |
+| `CV_FRAME_SAMPLE_INTERVAL` | `1` (code) / `3` (recommended in `.env`) | Process every Nth video frame |
+| `NVIDIA_API_KEY` / `OPENAI_API_KEY` / … | — | Optional provider key fallback (Settings UI is recommended) |
+| `FFMPEG_PATH` | auto (`tools/ffmpeg`, `PATH`) | Explicit path to `ffmpeg` binary |
+| `BACKEND_HOST` / `BACKEND_PORT` | `127.0.0.1` / `8000` | Bind address (`BACKEND_HOST` is respected by `python -m backend_app.main`) |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]` (+ test hosts) | Host header allow-list (anti DNS-rebinding) |
+| `CORS_ALLOW_ORIGINS` | — | Extra allowed browser origins (comma-separated) |
+| `LOG_LEVEL` | `WARNING` / `INFO` | Logging verbosity |
+
+---
+
+## Security model (local single-user app)
+
+- **Loopback by default** (`127.0.0.1`) and `TrustedHostMiddleware` block LAN access and DNS-rebinding Host headers out of the box.
+- **Cross-origin write protection:** state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) carrying a non-loopback `Origin` header are rejected with `403` so a random website cannot tamper with your local settings via CSRF / `no-cors` requests.
+- **CORS** is restricted to loopback origins (`localhost`, `127.0.0.1`, `[::1]` on any port) plus `CORS_ALLOW_ORIGINS`, with credentials disabled.
+- **Upload limits:** 10 MB per resume (PDF/DOCX/TXT), 500 MB per video clip, filename sanitisation and path-traversal checks on every upload.
+- **Tombstoned deletes:** deleting a session (or clearing history) aborts in-flight background writers, removes DB rows, and unlinks the session's uploaded clips and resumes from disk.
+
+---
+
+## Project layout
+
+```
+ai-interview-coach/
+├── start.bat / start.sh / setup.sh   # one-click local launch & setup scripts
+├── backend/
+│   ├── requirements.txt
+│   ├── .env.example                  # copy to .env (gitignored)
+│   ├── backend_app/                  # THE FastAPI app: entry point backend_app.main:app
+│   │   ├── main.py
+│   │   ├── api/routes/               # interviews, drill, analysis, reports, llm, tts, transcription, resume_insights
+│   │   ├── services/                 # ai_bridge, llm_config, providers, interview_bank, session_analysis
+│   │   └── database/                 # SQLAlchemy models, migrations, DB engine
+│   ├── app/                          # shared AI service modules reused by backend_app (vision, whisper, prompts, config)
+│   └── scripts/                      # standalone verification scripts (run from backend/)
+├── frontend/
+│   ├── src/pages/                    # Home, InterviewSetup, InterviewSession, Drill, Dashboard, History, Results, Settings…
+│   ├── src/components/Interview/     # InterviewSession, AnswerCountdown, VideoFeed, LiveTranscript, ControlPanel…
+│   ├── src/constants/brand.js        # brand strings, repo URL (set your GitHub URL here!) and theme tokens
+│   └── public/models/, mediapipe-wasm/ # local face-landmarker model and MediaPipe WASM binaries
+└── data/                             # local SQLite DB, videos/, reports/ (all gitignored)
+```
+
+---
+
+## API overview
+
+Interactive OpenAPI docs: <http://localhost:8000/docs>
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Health check + identity (`service: "ai-interview-coach"`) |
+| `POST /api/interviews/start` | Create an interview session |
+| `POST /api/interviews/{id}/resume` | Upload + parse a resume for a session |
+| `POST /api/interviews/{id}/bootstrap` | Generate interview questions (resume + role grounded) |
+| `POST /api/interviews/{id}/upload-video` | Upload an answer recording |
+| `POST /api/interviews/{id}/answers` | Submit an answer transcript |
+| `DELETE /api/interviews/{id}` / `DELETE /api/interviews/` | Delete one session / clear all history (removes media from disk) |
+| `POST /api/drill/upload-resume` | Upload a resume for Drill mode (10 MB cap) |
+| `POST /api/analysis/analyze` | Run vision + speech + content analysis |
+| `GET /api/reports/{id}` | Fetch the scored debrief report |
+| `GET/POST /api/llm/*` | Provider registry, model discovery, test connection, active config |
+| `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge neural TTS (buffered / streaming MSE audio, `prefetch` flag supported) |
+| `GET /api/tts/diagnose` | Live Edge TTS connectivity probe |
+
+---
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome.
+
+## License
+
+[MIT](LICENSE) © 2026 AI Interview Coach Contributors.

@@ -1,0 +1,38 @@
+# AI Interview Coach - backend dependencies (Python 3.10 / 3.11 recommended)
+
+# Web framework / server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+python-multipart==0.0.6
+python-dotenv>=1.0.0
+
+# Database
+sqlalchemy[asyncio]==2.0.25
+aiosqlite==0.19.0
+
+# Configuration / validation
+pydantic==2.5.3
+pydantic-settings==2.1.0
+
+# Computer vision
+mediapipe==0.10.9
+# mediapipe depends on opencv-contrib-python; do NOT also pin opencv-python to avoid clobbering cv2.
+numpy>=2.0.2
+
+# Speech transcription
+faster-whisper>=1.2.1
+av>=15.1.0
+
+# Content analysis (OpenAI-compatible endpoints: NVIDIA NIM, OpenAI, DeepSeek, Ollama, etc.)
+openai>=1.30.0
+
+# Resume / CV parsing for role-specific question generation (Setup step)
+pypdf>=6.0.0
+python-docx>=1.1.0
+
+# Microsoft Edge (Azure) neural voices, used by POST /api/tts and /api/tts/edge*.
+# Offers English, Mandarin and Cantonese voices with no API key and no local model files.
+# Requires internet access at runtime (speech.platform.bing.com). If edge-tts is not
+# installed or Microsoft endpoints are unreachable, narration falls back to the
+# browser's built-in voice.
+edge-tts>=7.2.8

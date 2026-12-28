@@ -1,0 +1,954 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   BASE
+   ----------------------------------------------------------------------------
+   `font-sans` is set once, here, from the token. Everything in the app inherits it, so
+   the type system has exactly one source of truth and a page cannot accidentally render
+   in Times because it forgot a class.
+   ========================================================================= */
+
+@layer base {
+  html {
+    /* Stops iOS Safari inflating text in landscape, which silently breaks every
+       two-column layout on a phone. */
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    /* Optical sizing is off in most system stacks; this keeps the interface and its
+       mono readouts aligned to the same rhythm. */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Why this app has a CJK-specific rule at all
+     ----------------------------------------------------------------------------
+     A flex or grid item defaults to `min-width: auto`, which means it will not shrink
+     below its min-content width. For Latin text, min-content is the longest WORD, so an
+     over-long item just pushes a little - easily missed. Chinese, Japanese and Korean have
+     no spaces, so their min-content width is a single CHARACTER. Squeeze such an item and
+     it collapses to one glyph per line and the text appears to run vertically down the
+     page.
+
+     This app is fully bilingual and every AI-written string can arrive in Chinese, so this
+     is not a hypothetical. `break-word` only kicks in when a token genuinely cannot fit, so
+     Latin layout is unaffected - it is the safety net under the `min-w-0` fixes applied at
+     the individual flex rows. */
+  p,
+  li,
+  dd,
+  figcaption,
+  blockquote {
+    overflow-wrap: break-word;
+  }
+
+  /* The one place focus rings are defined. Amber, not the browser default blue: the
+     ring should look like it belongs to this product. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-primary));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+/* ============================================================================
+   COMPONENTS
+   ----------------------------------------------------------------------------
+   Utilities used across pages. Small, deliberate, and named for what they are rather
+   than how they look, so a page that uses `.rule` still reads as "a rule" in review.
+   ========================================================================= */
+
+@layer components {
+  /* ==================================================================================
+     EDITORIAL LAYER
+     ==================================================================================
+
+     A second, quieter set of primitives sitting ON TOP of the colour tokens, for the pages
+     where the candidate's only job is to decide a few things and then stop looking.
+
+     WHY A SECOND LAYER RATHER THAN NEW TOKENS
+     -----------------------------------------
+     The palette was already correct and dual-themed; it did not need replacing. What needed
+     replacing was the VISUAL LANGUAGE built on top of it: amber on near-black, monospace
+     everywhere, numbered step markers, a hairline box around every choice. That language
+     reads as laboratory instrumentation - a machine watching the candidate - which is the
+     wrong emotional register for a conversation about someone's career.
+
+     Editorial is the register of reading and listening. Hierarchy comes from type size,
+     measure and whitespace, so most sections need no container at all: a section is separated
+     from the next by air and one rule, not by a box.
+
+     Deliberately few. A large primitive layer is how a design system starts re-accumulating
+     the very noise it was introduced to remove.
+  */
+
+  /* The measure caps at ~66 characters. Past that, ragged-right serif stops being readable
+     and starts being decorative, and the whole point is that this is read, not admired. */
+  .editorial-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.021em;
+    text-wrap: balance;
+  }
+
+  .editorial-body {
+    line-height: 1.65;
+    max-width: 34rem;
+    text-wrap: pretty;
+  }
+
+  /* A section label. Replaces the old "STEP 01 / INTERVIEW MODE" caps device: the only
+     information a reader needs from a label is WHICH choice is being made. No number,
+     because with no rail there is nothing for a number to count. */
+  .editorial-label {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgb(var(--c-text-muted));
+  }
+
+  /* One rule per page, not one per block. A page where every element is separated from its
+     neighbour has no structure, only noise. */
+  .editorial-rule {
+    border: 0;
+    height: 1px;
+    background: rgb(var(--c-border) / 0.16);
+  }
+
+  /* An underlined text field. The old role input was a 4xl monospace uppercase field with an
+     all-caps placeholder inside a bordered panel - it read as a form to fill in rather than
+     as the one thing the interview is actually about. This is one hairline that thickens on
+     focus, sized as body text: the role is an answer, not a headline. */
+  .editorial-input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgb(var(--c-border) / 0.22);
+    padding: 0.5rem 0 0.625rem;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    color: rgb(var(--c-text-primary));
+    outline: none;
+    transition: border-color 220ms ease;
+  }
+
+  .editorial-input::placeholder {
+    color: rgb(var(--c-text-muted) / 0.75);
+    font-style: italic;
+  }
+
+  .editorial-input:hover {
+    border-bottom-color: rgb(var(--c-border) / 0.38);
+  }
+
+  .editorial-input:focus {
+    border-bottom-color: rgb(var(--c-primary));
+  }
+
+  /* The primary action. A full-width saturated block is a call to action raised to a shout,
+     and on a page carrying four other decisions it competes with all of them. This is a quiet
+     inline control whose rule appears on hover: same affordance, a third of the volume, and
+     it sits among the choices rather than above them. */
+  .editorial-action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgb(var(--c-text-primary));
+    padding-bottom: 0.125rem;
+    transition: color 220ms ease, gap 220ms ease;
+  }
+
+  /* Drawn as a pseudo-element rather than `text-decoration` so the sweep can originate from
+     the left and sit at a different weight from the font's own. */
+  .editorial-action::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-action:hover:not(:disabled)::after,
+  .editorial-action:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .editorial-action:hover:not(:disabled) {
+    gap: 0.75rem;
+    color: rgb(var(--c-primary));
+  }
+
+  .editorial-action:disabled {
+    opacity: 0.45;
+    cursor: progress;
+  }
+
+  /* Numerals. Tabular figures keep a number's advance width constant while its digits
+     change - the difference between a clock that ticks and one that shudders. Applied only to
+     numbers, never to prose: monospace as a label device everywhere else was the old
+     template's tic. */
+  .figure {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* A quiet selectable option: the segmented control's unit. */
+  .segment {
+    position: relative;
+    flex: 1 1 0;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: rgb(var(--c-text-secondary));
+    text-align: center;
+    transition: color 200ms ease;
+  }
+
+  .segment[aria-checked='true'],
+  .segment[aria-pressed='true'] {
+    color: rgb(var(--c-text-primary));
+  }
+
+  .segment:hover {
+    color: rgb(var(--c-text-primary));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editorial-action::after {
+      transition: none;
+    }
+  }
+
+  /* Editorial display type. Tight leading, slight negative tracking, and an optical
+     size so a 72px headline does not turn into a slab of ink. */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  /* Uppercase micro-label. The workhorse of the whole design system: every section,
+     field and readout is introduced by one of these instead of by a bolder font. */
+  .label-micro {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* Data must line up in columns. Without this, scores in a table read as noise. */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* The hairline. Structure in this design comes from rules and spacing, never from
+     shadows - a shadow implies elevation the page does not actually have. */
+  .rule {
+    border-top: 1px solid rgb(var(--c-border) / 0.1);
+  }
+
+  /* Panel: a faint material change, not a border. The gradient is tinted from the theme's
+     own text colour, so it works on both dark (white light) and light (black shade). */
+  .panel {
+    border: 0;
+    background:
+      radial-gradient(130% 110% at 8% 0%, rgb(var(--c-text-primary) / 0.05), transparent 55%),
+      rgb(var(--c-bg-secondary) / 0.72);
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  }
+
+  /* The live indicator. An amber lamp with a slow pulse - the only animated element on
+     a static page, so when it moves the eye goes straight to it. */
+  .signal-lamp {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(var(--c-primary));
+    box-shadow: 0 0 0 0 rgb(var(--c-primary) / 0.55);
+    animation: signal-pulse 2.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /*
+     Depth, without weight.
+
+     The brief was "not flat, but with a little depth". The tempting move is a permanent
+     drop shadow on every panel, which flattens the hierarchy differently: every element ends
+     up equally raised and nothing reads as closer. Shadow-on-hover keeps depth as a
+     RESPONSE - a panel is only lifted while it is being pointed at - so the resting page stays
+     quiet and the interaction has somewhere to go.
+
+     1px lift, 120ms. Enough to feel alive, not enough to look bouncy.
+  */
+  .panel {
+    transition:
+      transform 160ms ease,
+      filter 160ms ease;
+  }
+
+  /* Hover is a 1px lift and a slight lift in surface brightness. No border, no cast shadow. */
+  .panel-hover:hover,
+  a.panel:hover,
+  button.panel:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.035);
+  }
+
+  /*
+     Native select popups.
+
+     The dropdown list of a `<select>` is painted by the operating system, not by the page,
+     which makes it the single most common source of "black box, invisible text" in a themed
+     app: the closed control inherits the theme, the open list does not, and the option
+     colours are inherited from a context the page cannot style.
+
+     `option { }` from the page IS honoured in Chrome, Edge and Firefox for the popup list
+     (unlike the popup's frame and scrollbar), and `color-scheme` tells the browser which
+     palette to use for the frame. Together they make the open list match the page in both
+     themes instead of arriving as a black slab.
+
+     Marked `!important` because Tailwind's preflight sets its own option colour, and
+     specificity alone would not reliably win.
+  */
+  select option {
+    background-color: rgb(var(--c-bg-elevated)) !important;
+    color: rgb(var(--c-text-primary)) !important;
+  }
+
+  select {
+    color-scheme: dark;
+  }
+
+  :root[data-theme='light'] select {
+    color-scheme: light;
+  }
+}
+
+/* ============================================================================
+   MOTION
+   ----------------------------------------------------------------------------
+   One keyframe set, shared. Motion here is slow and small: 400-700ms, a few pixels,
+   opacity only. A page that assembles itself with restraint reads as considered; the
+   same page bouncing in reads as a template.
+   ========================================================================= */
+
+@keyframes signal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(var(--c-primary) / 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgb(var(--c-primary) / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(var(--c-primary) / 0);
+  }
+}
+
+/*
+  Countdown entrance.
+
+  Scale + fade only, because the centred stage never MOVES any more: the handover to the
+  permanent top-right clock is a stage swap, not a travel. Animating a position here would mean
+  measuring the viewport on every tick.
+
+  The delay staggers the lamp, the instruction and the digits so they arrive in reading order
+  rather than all at once.
+*/
+@keyframes countdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-countdown-in {
+  animation: countdown-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-countdown-in > div > * {
+  animation: countdown-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-countdown-in > div > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.animate-countdown-in > div > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-countdown-in,
+  .animate-countdown-in > div > * {
+    animation: none;
+  }
+}
+
+/*
+  RESTRAINED MOTION SET.
+
+  Every rule here is transform/opacity only. Nothing animates width, height, top, left or
+  box-shadow on a repeating basis, because those are layout properties: on a page that is
+  already running MediaPipe face tracking at 30 fps plus a video decoder, a box-shadow
+  animation forces a repaint of the whole subtree on every frame and the frame budget goes.
+
+  transform and opacity are composited by the GPU and never touch layout, so these stay
+  effectively free even while the vision loop is saturating the main thread.
+
+  `prefers-reduced-motion` disables all of them at the end of this block.
+*/
+
+@keyframes signal-glow {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+/* Home: the oscilloscope trace breathes rather than sitting static. */
+.signal-trace-glow {
+  animation: signal-glow 4.5s ease-in-out infinite;
+}
+
+/* Home: a highlight sweeps across the primary CTA on hover. */
+@keyframes sheen-sweep {
+  0%   { background-position: -160% 0; }
+  100% { background-position: 260% 0; }
+}
+
+.cta-sheen {
+  background-image: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgb(255 255 255 / 0.28) 50%,
+    transparent 80%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  background-position: -160% 0;
+}
+
+.cta-sheen:hover {
+  animation: sheen-sweep 1.1s ease-out;
+}
+
+/* Report + transcript cards arrive one after another instead of all at once. */
+@keyframes card-rise {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.stagger > * {
+  /* ease-out-quart：与 PageTransition 的 power4.out 同一条曲线，全站入场节奏统一。 */
+  animation: card-rise 0.5s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.07s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.17s; }
+.stagger > *:nth-child(5) { animation-delay: 0.22s; }
+.stagger > *:nth-child(6) { animation-delay: 0.27s; }
+.stagger > *:nth-child(7) { animation-delay: 0.32s; }
+.stagger > *:nth-child(8) { animation-delay: 0.37s; }
+.stagger > *:nth-child(n + 9) { animation-delay: 0.42s; }
+
+/* The strongest answer on the report gets a quiet gold edge.
+   The edge, not the halo: the 34px glow it also carried made the one answer worth reading
+   the brightest object on a page of nine others. */
+.best-answer {
+  box-shadow: 0 0 0 1px rgb(var(--c-warning) / 0.45);
+  border-color: rgb(var(--c-warning) / 0.45) !important;
+}
+
+/* Interview: the question itself rises slightly on every swap. */
+@keyframes question-swap {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.question-swap {
+  animation: question-swap 0.3s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+/*
+  加载态升级：脉冲环 + 不定进度条。
+
+  脉冲环：两层同心圆，外环 scale+fade 无限扩散（radar ping），
+  中心一个小 spinner 做焦点。比单个转圈多一层"正在进行"的层次感。
+
+  不定进度条：indeterminate sweep。宽度 40% 的滑块从 -40% 扫到 100%，
+  用于替代静态脉冲条 —— 移动的滑块传达"有进展"，
+  而 pulse 条只能传达"在等待"。
+*/
+.pulse-ring {
+  position: relative;
+  width: 3rem;
+  height: 3rem;
+}
+.pulse-ring::before,
+.pulse-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--c-primary) / 0.5);
+}
+.pulse-ring::before {
+  animation: pulse-ring-spread 1.6s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+}
+.pulse-ring::after {
+  border-width: 3px;
+  border-color: rgb(var(--c-primary) / 0.9) transparent transparent transparent;
+  animation: pulse-ring-spin 0.9s linear infinite;
+}
+@keyframes pulse-ring-spread {
+  from { transform: scale(1); opacity: 0.7; }
+  to   { transform: scale(1.9); opacity: 0; }
+}
+@keyframes pulse-ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.progress-indeterminate {
+  position: relative;
+  overflow: hidden;
+  height: 3px;
+  border-radius: 9999px;
+  background: rgb(var(--c-text-primary) / 0.07);
+}
+.progress-indeterminate::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--c-primary) / 0.85),
+    rgb(var(--c-accent) / 0.6),
+    transparent
+  );
+  animation: progress-sweep 1.3s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+@keyframes progress-sweep {
+  from { left: -40%; }
+  to   { left: 100%; }
+}
+
+/*
+  骨架屏。占位块 + 一道微光扫过。
+
+  与 `animate-pulse` 的区别是方向：pulse 只是原地明暗呼吸，读作"一块灰"；
+  扫光有行进方向，读作"正在加载"，并且和上面的 .progress-indeterminate
+  是同一套语言 —— 本文件里"移动 = 有进展"的约定。
+
+  只在调用处给尺寸（h-/w-/rounded-），这里只管基色和那道扫光。
+  基色用 --c-text-primary 的低透明度，深浅两套主题自动互为反色。
+*/
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--c-text-primary) / 0.07);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  /* 深色主题：文字色接近白色，扫光是加亮的。 */
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.1) 50%,
+    transparent
+  );
+  animation: skeleton-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* 浅色主题：文字色近黑，同一个 rgba 会变成一道扫过的阴影 —— 换成白色高光。 */
+:root[data-theme='light'] .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.75) 50%,
+    transparent
+  );
+}
+
+@keyframes skeleton-sweep {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-ring::before,
+  .pulse-ring::after,
+  .progress-indeterminate::after,
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* Interview: the camera tile used to sit in a 60px violet pool of light. Removed - the tile
+   already has a border, and a glow around the one element that is already the brightest
+   thing on the screen (a video) is light added to light. */
+
+/*
+  Waveform bar entrance.
+
+  Static `animation-delay` per bar (written inline from the bar index) staggers them so the
+  strip assembles left-to-right instead of appearing as one solid block. `both` fill mode holds
+  the pre-delay state, so bars are invisible until their turn.
+*/
+@keyframes bar-rise {
+  from { transform: scaleY(0.2); }
+  to   { transform: scaleY(1); }
+}
+
+.bar-rise {
+  transform-origin: center;
+  animation: bar-rise 0.3s ease-out both;
+}
+
+/* Typing caret (`Typewriter`). Geometry only: the blink is the shared `.animate-blink`, so
+   the reduced-motion block below already covers it and nothing needs a second keyframe. */
+.typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.92em;
+  margin-left: 0.08em;
+  vertical-align: -0.06em;
+  /*
+    HUD terminal caret: the question prints in green-tinted mono, and the caret keeps
+    blinking after the last glyph lands. It is the one animation in the question panel
+    that never touches layout — opacity only, on a 2px inline box.
+  */
+  background: rgb(var(--hud-green));
+  box-shadow: 0 0 9px rgb(var(--hud-green) / 0.65);
+  animation: aip-blink 1.1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-trace-glow,
+  .cta-sheen:hover,
+  .stagger > *,
+  .bar-rise,
+  .question-swap {
+    animation: none !important;
+  }
+  .stagger > * { opacity: 1; }
+}
+
+/* A single shared entrance used by every page's reveal system. */
+@keyframes aip-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+  /* CSS-only entrance, for pages that do not run GSAP.
+
+     NOTE: this is deliberately NOT named `.reveal-up`. See the GSAP note near the bottom
+     of this file: `.reveal-up` / `.reveal-card` are owned by JavaScript, and a CSS animation
+     out-ranks GSAP's inline styles (animations sit above inline declarations in the
+     cascade), so the two systems would fight over `opacity` and `transform`. Pages running
+     GSAP keep `.reveal-up`; pages that do not use `.rise-in` here. */
+  .rise-in {
+    animation: aip-rise 0.55s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+
+@keyframes aip-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-blink {
+  animation: aip-blink 1s step-end infinite;
+}
+
+/* Respect the OS setting. This block is not optional polish: for some users motion is
+   a vestibular trigger, and an animation they cannot disable is a bug. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .rise-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .signal-lamp {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   THEME TOKENS
+   ----------------------------------------------------------------------------
+   Every surface / text / border colour in the app is one of these variables, so
+   ThemeContext can repaint the entire UI by flipping `data-theme` on <html>
+   without React re-rendering a single component.
+
+   The values are stored as SPACE-SEPARATED RGB CHANNELS, not hex. That is what makes
+   Tailwind's opacity modifier work on an arbitrary value:
+
+       bg-[rgb(var(--c-bg-primary))]/90   ->  rgb(var(--c-bg-primary) / 0.9)
+
+   A plain `var(--x)` holding "#0a0a0f" cannot be alpha-composited by Tailwind, so the
+   `/90` variants would be silently dropped. Channel triplets can.
+
+   Naming: `--c-<role>` for colours consumed from JSX, `--app-*` for raw CSS.
+   ========================================================================= */
+
+/* ============================================================================
+   Legacy palette removed - read this before adding a token here
+   ----------------------------------------------------------------------------
+   This spot held the previous "FIELD INSTRUMENT" theme: warm paper, amber accent,
+   Iowan Old Style headings. It declared its tokens on `:root, :root[data-theme='dark']`
+   plus two overlapping `:root[data-theme='light']` blocks.
+
+   The colours were never the problem. The specificity was: `:root[data-theme='dark']`
+   (0,2,0) outranks the `:root` (0,1,0) in design-system.css, so DARK silently ran the
+   entire old token set while LIGHT ran the new one. Measured in Chrome, computed:
+
+     token            dark                      light
+     --font-display   'Iowan Old Style'...      'Inter Tight'...
+     --c-primary      226 160 62  (amber)       124 58 237  (violet)
+     --c-bg-primary   12 11 9     (warm black)  247 245 252 (violet white)
+
+   A different display face means different advance widths, which means different line
+   breaks and different block heights - that is the "switching theme also changes the
+   font and the layout" report. One token, two sources, and the winner depended on the
+   theme. With this block gone both themes read every token from design-system.css.
+
+   The declarations below are only the gaps: tokens that components use and
+   design-system.css does not define. If you need a colour, define it in
+   design-system.css for BOTH themes rather than growing this list.
+   ========================================================================= */
+
+:root {
+  /* Scrim/toast ground. Follows the page ground instead of carrying its own value -
+     the old block had pure white here for light and warm black for dark, i.e. the
+     same thing twice. */
+  --c-bg-overlay: var(--c-bg-primary);
+  /* Card surface for the floating panels in the interview and drill screens
+     (LiveTranscript, TranscriptionBox, Drill, Settings). This token was
+     USED but never defined, so `bg-[rgb(var(--c-bg-card))]/85` compiled to an invalid
+     value, the declaration was dropped, and those panels rendered transparent in both
+     themes. Aliasing the design system's elevated surface is the whole fix. */
+  --c-bg-card: var(--c-bg-elevated);
+  /* Second data series / sparing highlights (VisionScoreHUD, History, VoiceSettings).
+     Cyan now leads the instrument layer; this token annotates it rather than competing. */
+  --c-cyan: 0 240 255;
+  /* The palette's own hover value for --c-accent; keeps brand.js's TUI table valid. */
+  --c-accent-hover: var(--c-accent-soft);
+  /* Fallback body stack for .editorial-label / .editorial-input. The design system owns
+     the real font (--font-body); this only has to survive a load-order change, which is
+     how a missing stack once left those labels rendering in Times. */
+  --font-sans: var(--font-body, 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif);
+}
+
+:root[data-theme='light'] {
+  --c-cyan: 8 145 178; /* #0891b2 - readable on white */
+}
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  /* Dark slate surface to match THEME.bg, so any page without its own background
+     does not flash a light panel between route changes. `color-scheme` is driven by
+     ThemeContext (it sets the inline style), so this is only the pre-hydration default. */
+  color-scheme: dark;
+  color: #e8f8ff;
+  background-color: #030710;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* The shell is a fixed-height flex column whose <main> owns the scrolling, so the
+   document itself must not grow a second scrollbar or measure a viewport height.
+   `min-height: 100vh` on body was what let a mis-measured child stretch the page and
+   leave the shell's pane visually empty until a reflow (e.g. opening DevTools). */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-width: 320px;
+  /* Theme-aware. Anything that relies on this to paint the page behind a route change
+     follows the theme without touching a component. */
+  background-color: rgb(var(--c-bg-primary));
+  color: rgb(var(--c-text-primary));
+  overflow: hidden;
+}
+
+#root {
+  width: 100%;
+  isolation: isolate;
+}
+
+/* The interview screen opts out of the shell and owns the full document, so it needs the
+   document to scroll again. Selected by class rather than by route so the shell stays
+   ignorant of page structure. */
+#root:has(> div > [data-fullbleed='true']) {
+  overflow: auto;
+}
+body:has([data-fullbleed='true']) {
+  overflow: auto;
+}
+
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Helpers that are referenced from JSX but are not Tailwind utilities, so the
+   compiler never emits them. Each one is used by a real component.
+   --------------------------------------------------------------------------- */
+
+/* GSAP reveal targets.
+ *
+ * CRITICAL: these MUST stay visible by default.
+ * They used to declare `opacity: 0`, which silently broke every `gsap.from(...)`
+ * reveal: `gsap.from` resolves its END state from the element's *current computed*
+ * value, so a card that already computes to opacity 0 animates 0 -> 0 and stays
+ * invisible forever. On the report page that meant a fully blank body with only the
+ * header visible. Hiding is now owned exclusively by JS, which always animates to an
+ * explicit `opacity: 1`. If GSAP never runs, the content is simply visible. */
+.reveal-up,
+.reveal-card {
+  opacity: 1;
+}
+
+/* Applied by GSAP at runtime only (fromTo start state). Never written in CSS, so it
+ * cannot strand an element hidden when the animation is interrupted. */
+
+/* Cursor on the results score, animated by gsap innerText tween. */
+.score-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------------------
+   全站滚动条。
+
+   浏览器默认滚动条是操作系统画的：Windows 上是一条 17px 的浅灰槽 + 灰色滑块，
+   在一页深紫玻璃面板中间显得像是别的软件的东西，而且它在深色主题下比背景还亮。
+   之前只有一个 `.no-scrollbar`（隐藏）—— 那是"把问题藏起来"，不是解决。
+
+   两套写法必须都写：`scrollbar-width`/`scrollbar-color` 是 Firefox 与 Chrome 121+
+   的标准属性（改成它以后滑块变细、能跟随主题色）；`::-webkit-scrollbar` 覆盖其余
+   Chromium 版本。只写 webkit 一套会在 Firefox 上完全失效，只写标准属性则在旧
+   Chromium 上失效。
+
+   颜色走令牌：轨道用页面底色，滑块用 `--c-text-primary` 的低透明度 —— 深浅两套
+   主题自动互为反色，不需要第二组色值。
+   --------------------------------------------------------------------------- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-text-primary) / 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-text-primary) / 0.22);
+  border-radius: 9999px;
+  /* 内缩 3px 的透明边框：滑块看起来比轨道窄，且不贴着内容。
+     直接写 width: 4px 做不到 —— 滑块宽度由滚动条宽度决定，不能单独收窄。 */
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--c-text-primary) / 0.38);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Scrollbar suppression for the transcript feed. */
+.scrollbar-hide,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

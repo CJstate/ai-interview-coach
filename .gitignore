@@ -1,0 +1,122 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+dist/
+dist-ssr/
+*.local
+
+# Environment variables
+.env
+.env.*
+!.env.example
+.env.local
+.env.*.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+data/videos/*
+!data/videos/.gitkeep
+data/reports/*
+!data/reports/.gitkeep
+
+# Backend (SRS rebuild) — recorded clips, local SQLite data, downloaded ML models
+backend/storage/
+backend/data/
+backend/models/
+backend/temp/
+backend/.cache/
+backend/data/nim_api_key.txt
+backend/data/llm_config.json
+backend/.env.bak
+backend/*.bak/
+frontend/src.bak/
+frontend/*.bak/
+frontend/.rc.*
+temp/
+_srv.*.log
+
+# Logs
+*.log
+logs/
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+
+# Pytest
+.pytest_cache/
+
+# SQLite WAL / SHM journals and local DB backups (may hold unflushed personal data)
+*.db-wal
+*.db-shm
+*.db-journal
+*.db.bak
+*.sqlite-wal
+*.sqlite-shm
+
+# Local AI assistant / editor state
+.claude/
+.cursor/
+.aider*
+
+# Any remaining local backup folders or files
+*.bak
+*.bak/
+*.orig
+src.v*/
+backend_app.v*/
+
+# Unused static marketing videos kept locally
+/public/videos/
+
+# One-off local render/audit artifacts
+
+# Local demo build workspace (never commit)
+.demo_build/

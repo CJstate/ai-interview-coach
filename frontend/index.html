@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- `lang` is kept in sync with the app's language setting by LanguageProvider; it tells
+     the browser which font stack and hyphenation rules to use before React mounts. -->
+    <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Two privacy/perf knobs, both documented in src/utils/blockTelemetry.js:
+      - no-referrer stops the page URL (which can carry a session id in the hash) from being
+        attached to any outbound request, including MediaPipe's analytics pings.
+      - dns-prefetch for the app's own backend removes a lookup from the critical path of the
+        first /api call, which matters when getUserMedia and the WASM download are competing
+        for the connection budget.
+    -->
+    <meta name="referrer" content="no-referrer" />
+    <!--
+      Content-Security-Policy.
+
+      Deliberately OPTION A: every remote asset this page used to load has been removed at
+      the source, so the policy stays tight instead of being widened to `https:` everywhere.
+      - The Pexels hero photo on Home is now /vision-placeholder.svg (local).
+      - The Mixkit background video on Methodology is now a CSS grid (local).
+      A remote URL that had to be allow-listed would re-introduce both the CSP bypass and a
+      hard dependency on the network at startup.
+
+      Every remaining directive below maps to something the app genuinely does:
+        connect-src  the backend (TTS + API), plus jsdelivr/storage for the MediaPipe CDN
+                      fallback that runs only if /mediapipe-wasm is not served locally.
+        media-src    blob: is REQUIRED - TTS audio is played from URL.createObjectURL(), and
+                      without it every question would be blocked from playing.
+        img-src      data: + blob: are used by the resume upload preview and canvas capture.
+        script-src   'wasm-unsafe-eval' is required for the MediaPipe WASM runtime.
+        worker-src   blob: is required - tasks-vvision runs its graph in a worker.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="connect-src 'self' http://localhost:8000 http://127.0.0.1:8000 https://cdn.jsdelivr.net https://storage.googleapis.com https://integrate.api.nvidia.com; img-src 'self' data: blob:; media-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'"
+    />
+    <link rel="dns-prefetch" href="http://localhost:8000" />
+    <meta name="description" content="Open-source AI interview training with real-time facial, voice, and content analysis" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!--
+      Type system: one clean sans for UI and headings (Inter / Noto Sans SC), one mono
+      reserved for numbers, timers and model IDs that must not jitter (JetBrains Mono).
+    -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>AI Interview Coach — Local-first AI Interview Practice</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

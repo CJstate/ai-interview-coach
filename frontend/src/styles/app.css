@@ -1,0 +1,402 @@
+/*
+ * AI Interview Coach — workspace skin (loaded last).
+ *
+ * One idea: a quiet, dense desktop tool. Solid surfaces separated by hairline
+ * rules, a single cobalt accent used for focus and primary actions, Inter for
+ * reading and JetBrains Mono only where digits or model IDs benefit from fixed
+ * width. No grids, no scan sweeps, no corner brackets, no ambient glow fields.
+ */
+
+:root {
+  --c-bg-primary: 11 14 20;
+  --c-bg-secondary: 16 20 28;
+  --c-bg-tertiary: 22 27 37;
+  --c-bg-elevated: 26 32 44;
+  --c-text-primary: 236 240 247;
+  --c-text-secondary: 158 168 184;
+  --c-text-muted: 116 127 145;
+  --c-text-inverse: 8 11 16;
+  --c-border: 176 196 232;
+  --c-border-alpha: 0.11;
+  --c-primary: 92 138 255;
+  --c-primary-hover: 120 160 255;
+  --c-accent: 128 148 232;
+  --c-accent-soft: 196 208 255;
+  --c-cyan: 92 138 255;
+  --c-neon-cyan: 92 138 255;
+  --c-neon-pink: 128 148 232;
+  --c-neon-green: 74 222 150;
+  --c-success: 52 211 153;
+  --c-warning: 245 180 60;
+  --c-danger: 248 100 118;
+  --c-info: 92 138 255;
+  --hud-cyan: 92 138 255;
+  --hud-purple: 128 148 232;
+  --hud-green: 52 211 153;
+  --hud-ink: 236 240 247;
+  --hud-panel: 16 20 28;
+  --hud-line: rgb(92 138 255 / 0.35);
+  --hud-line-soft: rgb(92 138 255 / 0.14);
+
+  --font-display: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-hud: 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, monospace;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 12px;
+}
+
+:root[data-theme='light'] {
+  --c-bg-primary: 244 245 248;
+  --c-bg-secondary: 255 255 255;
+  --c-bg-tertiary: 238 240 245;
+  --c-bg-elevated: 255 255 255;
+  --c-text-primary: 20 23 30;
+  --c-text-secondary: 78 85 99;
+  --c-text-muted: 118 126 142;
+  --c-text-inverse: 255 255 255;
+  --c-border: 20 26 40;
+  --c-primary: 43 92 255;
+  --c-primary-hover: 30 74 220;
+  --c-accent: 62 102 220;
+  --c-accent-soft: 43 92 255;
+  --c-cyan: 43 92 255;
+  --c-neon-cyan: 43 92 255;
+  --c-success: 13 148 88;
+  --c-warning: 180 110 10;
+  --c-danger: 214 48 68;
+  --hud-cyan: 43 92 255;
+  --hud-purple: 62 102 220;
+  --hud-green: 13 148 88;
+  --hud-ink: 20 23 30;
+  --hud-panel: 255 255 255;
+}
+
+html,
+body {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display, .display-grad, .editorial-display, .font-display {
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.028em;
+}
+
+.display-grad {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: rgb(var(--c-primary));
+}
+
+/* Surfaces: solid card fill + 1px rule + a whisper of top-lit bevel (no glow, no blur). */
+.cyber-panel,
+.glass,
+.glass-panel,
+.panel {
+  position: relative;
+  background: rgb(var(--c-bg-secondary));
+  border: 1px solid rgb(var(--c-border) / var(--c-border-alpha));
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035), 0 1px 2px rgb(0 0 0 / 0.22);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme='light'] .cyber-panel,
+:root[data-theme='light'] .glass,
+:root[data-theme='light'] .glass-panel,
+:root[data-theme='light'] .panel {
+  box-shadow: 0 1px 2px rgb(20 26 40 / 0.04);
+}
+
+.cyber-panel::before,
+.glass::before {
+  display: none !important;
+}
+
+.lift:hover {
+  transform: none;
+  border-color: rgb(var(--c-border) / 0.24);
+  box-shadow: none;
+}
+
+.hud-corners {
+  display: none !important;
+}
+
+.cyber-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgb(var(--c-border) / 0.14);
+  background: rgb(var(--c-bg-tertiary) / 0.7);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgb(var(--c-text-secondary));
+}
+
+.hud-pulse-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--c-primary));
+  box-shadow: none;
+  animation: none;
+}
+
+/* Buttons: 32–36px default rhythm, solid fills, zero outer glow. */
+.btn,
+.btn-cyber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  border-radius: 7px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.btn::after,
+.btn::before,
+.btn-cyber::after,
+.btn-cyber::before {
+  display: none !important;
+}
+
+.btn-primary,
+.btn-cyber {
+  background: rgb(var(--c-primary));
+  color: #fff;
+  border: 1px solid rgb(var(--c-primary) / 0.85);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 3px rgb(92 138 255 / 0.18);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-cyber:hover:not(:disabled) {
+  background: rgb(var(--c-primary-hover));
+  border-color: rgb(var(--c-primary-hover));
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-ghost {
+  background: rgb(var(--c-bg-secondary));
+  border: 1px solid rgb(var(--c-border) / 0.15);
+  color: rgb(var(--c-text-primary));
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgb(var(--c-bg-tertiary));
+  border-color: rgb(var(--c-border) / 0.28);
+}
+
+input,
+select,
+textarea {
+  font-size: 12.5px;
+}
+
+/* Interview panel legacy hooks kept harmless. */
+.question-draw,
+.interview-shockwave {
+  display: none !important;
+}
+
+/* Quiet workspace labels: no tracked-out uppercase eyebrows or serif display remnants. */
+.eyebrow {
+  font-family: var(--font-sans) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: rgb(var(--c-text-muted));
+}
+
+.display {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* ==========================================================================
+ * Visual refinement pass: studio-grade surfaces, luminous accents, font scale
+ * ========================================================================== */
+
+:root {
+  --r-lg: 12px;
+  --ui-scale: 1.12;
+  --c-bg-primary: 9 12 19;
+  --c-bg-secondary: 15 19 28;
+  --c-bg-tertiary: 21 27 39;
+  --c-bg-elevated: 27 34 49;
+  --c-border-alpha: 0.12;
+}
+
+:root[data-theme='light'] {
+  --r-lg: 12px;
+  --c-bg-primary: 242 244 249;
+  --c-bg-secondary: 255 255 255;
+  --c-bg-tertiary: 240 243 249;
+  --c-bg-elevated: 255 255 255;
+  --c-border: 20 32 58;
+  --c-border-alpha: 0.09;
+}
+
+/* Keep viewport-height full-screen shells exact when root zoom is applied. */
+[class~='h-[100dvh]'] {
+  height: calc(100dvh / var(--ui-scale, 1));
+}
+[class~='h-screen'] {
+  height: calc(100vh / var(--ui-scale, 1));
+}
+
+/* Ambient depth: a whisper of static cool light at the top of the viewport. No grid, no sweep. */
+body {
+  background-image:
+    radial-gradient(1200px 560px at 50% -180px, rgb(72 112 255 / 0.10), transparent 70%),
+    radial-gradient(900px 480px at 92% -120px, rgb(120 88 255 / 0.05), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+:root[data-theme='light'] body {
+  background-image:
+    radial-gradient(1100px 520px at 18% -200px, rgb(64 110 255 / 0.075), transparent 72%),
+    radial-gradient(900px 480px at 88% -180px, rgb(128 92 255 / 0.055), transparent 70%);
+}
+
+/* Full-bleed shells must let the ambient background show through. */
+.app-shell-bg,
+.app-shell-bg main[data-shell-scroll],
+.sidebar-surface {
+  background-color: transparent;
+}
+
+.sidebar-surface {
+  background: linear-gradient(180deg, rgb(17 22 32 / 0.72), rgb(11 14 21 / 0.92));
+}
+:root[data-theme='light'] .sidebar-surface {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.82), rgb(248 250 255 / 0.92));
+}
+
+/* Top workspace bar: frosted glass strip */
+.shell-topbar {
+  background: rgb(10 13 20 / 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+:root[data-theme='light'] .shell-topbar {
+  background: rgb(255 255 255 / 0.78);
+}
+
+/* Navigation items with an active light-edge marker */
+.nav-item-active {
+  background: linear-gradient(90deg, rgb(92 138 255 / 0.22) 0%, rgb(92 138 255 / 0.09) 60%, rgb(92 138 255 / 0.04) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 0 0 1px rgb(92 138 255 / 0.2);
+}
+.nav-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  height: 56%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #6ea0ff;
+  box-shadow: 0 0 10px rgb(110 160 255 / 0.85);
+}
+:root[data-theme='light'] .nav-item-active {
+  background: linear-gradient(90deg, rgb(43 92 255 / 0.12) 0%, rgb(43 92 255 / 0.05) 100%);
+  box-shadow: inset 0 0 0 1px rgb(43 92 255 / 0.16);
+}
+:root[data-theme='light'] .nav-item-active::before {
+  background: #2b5cff;
+  box-shadow: 0 0 8px rgb(43 92 255 / 0.45);
+}
+
+/* Cards: refined depth and hairline highlight */
+.cyber-panel,
+.glass,
+.glass-panel,
+.panel {
+  background: linear-gradient(180deg, rgb(19 24 35) 0%, rgb(15 19 28) 100%);
+  border: 1px solid rgb(168 190 240 / 0.11);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.045),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 12px 32px -16px rgb(0 0 0 / 0.45);
+}
+.cyber-panel.hover-lift:hover,
+.glass-panel.hover-lift:hover {
+  border-color: rgb(120 160 255 / 0.28);
+}
+
+:root[data-theme='light'] .cyber-panel,
+:root[data-theme='light'] .glass,
+:root[data-theme='light'] .glass-panel,
+:root[data-theme='light'] .panel {
+  background: #ffffff;
+  border: 1px solid rgb(20 32 58 / 0.085);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 6px 20px -8px rgb(16 24 40 / 0.08);
+}
+
+/* Primary actions: jewel-like cobalt with top bevel and soft halo */
+.btn-primary,
+.btn-cyber,
+[class~='bg-[rgb(var(--c-primary))]'][class*='text-white'] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(0 0 0 / 0.25),
+    0 6px 20px -6px rgb(92 138 255 / 0.45);
+}
+.btn-primary:hover:not(:disabled),
+.btn-cyber:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    0 2px 4px rgb(0 0 0 / 0.25),
+    0 8px 26px -6px rgb(92 138 255 / 0.55);
+}
+.btn-primary:disabled,
+.btn-cyber:disabled {
+  box-shadow: none;
+}
+
+/* Focus rings that feel designed rather than browser-default */
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgb(92 138 255 / 0.65) !important;
+  box-shadow: 0 0 0 3px rgb(92 138 255 / 0.14);
+  outline: none;
+}
+
+/* Typography floor: lift the tiniest mono/muted labels a touch so Chinese never strains */
+.text-\[10px\] {
+  font-size: 10.5px;
+}
+
+/* Subtle, clean scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(140 160 200 / 0.22) transparent;
+}
