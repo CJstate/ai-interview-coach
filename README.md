@@ -15,15 +15,15 @@ An **open-source, local-first AI mock interview coach** — resume-tailored ques
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
 
-**[▶ Watch the 1080p demo video](https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4)** &nbsp;·&nbsp; **[Download v1.0.0](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)**
-
-<a href="https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4">
-  <img src="docs/media/demo.gif" alt="AI Interview Coach — real product demo" width="920" />
-</a>
-
-<sub>100% real product UI &amp; real LLM outputs shown above. Demo resume (Alex Rivera) is fictional. English &amp; 中文 supported.</sub>
+**[▶ Download 1080p MP4](https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4)** &nbsp;·&nbsp; **[Download v1.0.0](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)**
 
 </div>
+
+https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
+
+<p align="center">
+  <sub><strong>▶ Click play &amp; unmute 🔊 for original BGM</strong> — 28s, 1080p, 100% real product UI, local Whisper transcription &amp; real LLM scoring/rewrites (demo resume is fictional). English &amp; 中文 supported.</sub>
+</p>
 
 ---
 
