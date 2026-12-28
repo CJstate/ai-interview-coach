@@ -8,17 +8,17 @@
 
 **Practice on your resume. Get scored on substance. Walk in ready.**
 
-An **open-source, local-first AI mock interview coach** — resume-tailored questions, spoken interviewer voice, local Whisper speech-to-text, STAR rubric scoring, AI benchmark rewrites, and real progress tracking.
+An **open-source, local-first AI mock interview coach** — resume-tailored questions, natural interviewer voice, local Whisper speech-to-text, STAR rubric scoring, AI benchmark rewrites, and real progress tracking.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases)
+[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases/latest)
 [![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
 [![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor)
 
-**[Download v1.0.0 Source](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)** &nbsp;·&nbsp; **[Chinese README](README.zh-CN.md)**
+**[⬇ Download Latest Release](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ Quick Start](#quick-start)** &nbsp;·&nbsp; **[💬 Discussions](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 Report a Bug](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
 
 </div>
 
@@ -27,6 +27,23 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 <p align="center">
   <sub><strong>▶ Click play &amp; unmute 🔊 for BGM</strong> — 28s, 1080p, 100% real product UI, local Whisper transcription &amp; real LLM scoring/rewrites (demo resume is fictional). English &amp; Chinese interviews supported.</sub>
 </p>
+
+---
+
+## Table of contents
+
+- [Preview](#preview)
+- [Why try it](#why-try-it)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Configure an AI provider](#configure-an-ai-provider)
+- [Environment variables](#environment-variables)
+- [Security model](#security-model)
+- [Project layout](#project-layout)
+- [API overview](#api-overview)
+- [Community & support](#community--support)
+- [Sponsor](#sponsor)
+- [License](#license)
 
 ---
 
@@ -45,17 +62,18 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 ## Why try it
 
 - **Practice with a real interviewer feel** — 3D/landmark visual telemetry, a live timer capsule, spoken questions, per-answer follow-ups, and a debrief report.
-- **Resume-aware questioning** — Upload a PDF / DOCX / TXT resume and the LLM grounds questions in your real internships and projects (never awkward prompts like "describe the coursework you mentioned"), falling back to a curated bank when no resume is uploaded.
+- **Resume-aware questioning** — Upload a PDF / DOCX / TXT resume and the LLM grounds questions in your real internships and projects (it never quizzes coursework as project experience, and avoids stiff canned openings). Falls back to a curated question bank when no resume is uploaded.
 - **Drill mode (targeted single-question practice)** — One question, one answer, one score in about two minutes. No camera needed. Behavioural or technical tracks, resume-driven or general.
 - **Multimodal scoring** — STAR content quality + vision (eye contact, head stability, facial engagement, composure) + audio (words-per-minute pacing, filler words, fluency).
 - **Actionable rewrite, not just a score** — Per-question strengths and improvements, plus a 95+ benchmark ideal answer rewrite.
 - **Dashboard & History bound to real data** — Analytics reflect your actual interview history in real time and clear when you delete sessions. No demo data pretending to be yours.
-- **Bring any LLM** — 23 built-in providers (NVIDIA NIM, OpenAI, Claude, Gemini, DeepSeek, Qwen, Kimi, Groq, OpenRouter, Ollama, LM Studio…) plus unlimited custom OpenAI-compatible endpoints.
+- **Bring any LLM** — 22 built-in provider presets (NVIDIA NIM, OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Qwen, Kimi, Groq, OpenRouter, Ollama, LM Studio…) plus unlimited custom OpenAI-compatible endpoints.
+- **Bilingual by default** — Full English UI out of the box with one-click 简体中文 switching; interface language and interview speech language are controlled independently.
 - **100% free & MIT** — No accounts, no paywall, no tracking pixels.
 
 ---
 
-## Tech stack (matches the code, not an old draft)
+## Tech stack
 
 | Layer | What is actually used |
 |---|---|
@@ -71,18 +89,25 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 
 This app is **local-first for media**, not air-gapped:
 
-- **Stays on your machine:** recorded webcam video, facial landmarks, whisper transcription, and the SQLite database (`data/interview_coach.db`). Recorded clips and resumes are deleted from disk when you delete the corresponding session or clear history.
+- **Stays on your machine:** recorded webcam video, facial landmarks, Whisper transcription, and the SQLite database (`data/interview_coach.db`). Recorded clips and resumes are deleted from disk when you delete the corresponding session or clear history.
 - **Leaves your machine:**
   1. **Question text → Microsoft Edge TTS** (`speech.platform.bing.com`) to synthesise the interviewer's voice. Requires internet. If Edge TTS is unreachable, the app falls back to your browser's built-in voice.
   2. **Prompts (resume excerpts, transcripts, job description) → the LLM provider you select in Settings.** You can point it at a **local Ollama / LM Studio** server to keep prompts on-device too.
   3. **Fonts:** Google Fonts (`Inter`, `JetBrains Mono`, `Noto Sans SC`) are loaded in `index.html`, with system font fallbacks if offline.
-- **Keys:** API keys you paste into Settings are saved in `backend/data/llm_config.json` (gitignored, plain text — this is a single-user local app) and are **never returned by any API response**. Do not expose port `8000` to a LAN or the public internet.
+- **Keys:** API keys you paste into Settings are saved in `backend/data/llm_config.json` (gitignored, plain text — this is a single-user local app) and are **never returned by any API response**. Do not expose port `8000` to a LAN or the public internet. See [SECURITY.md](SECURITY.md) for details.
 
 ---
 
 ## Quick start
 
 Prerequisites: **Python 3.10 or 3.11** (recommended: 3.11), **Node.js 18+**, and `ffmpeg` on `PATH` (optional; PyAV handles decoding when `ffmpeg` is absent). Set `FFMPEG_PATH` if your `ffmpeg.exe` lives somewhere non-standard.
+
+Get the source either from the [latest release](https://github.com/CJstate/ai-interview-coach/releases/latest) or directly with Git:
+
+```bash
+git clone https://github.com/CJstate/ai-interview-coach.git
+cd ai-interview-coach
+```
 
 ### Option A — One-click launch (Windows)
 
@@ -138,6 +163,10 @@ Key resolution order: **Settings UI (`llm_config.json`) → environment variable
 
 For local, zero-API-cost inference, select **Ollama** (`http://localhost:11434/v1`) or **LM Studio** in Settings — no API key needed.
 
+<p align="center">
+  <img src="docs/screenshots/open-source.png" alt="Free and open source — bring any LLM provider" width="860" />
+</p>
+
 ---
 
 ## Environment variables
@@ -160,13 +189,15 @@ For local, zero-API-cost inference, select **Ollama** (`http://localhost:11434/v
 
 ---
 
-## Security model (local single-user app)
+## Security model
 
 - **Loopback by default** (`127.0.0.1`) and `TrustedHostMiddleware` block LAN access and DNS-rebinding Host headers out of the box.
 - **Cross-origin write protection:** state-changing requests (`POST`/`PUT`/`PATCH`/`DELETE`) carrying a non-loopback `Origin` header are rejected with `403` so a random website cannot tamper with your local settings via CSRF / `no-cors` requests.
 - **CORS** is restricted to loopback origins (`localhost`, `127.0.0.1`, `[::1]` on any port) plus `CORS_ALLOW_ORIGINS`, with credentials disabled.
 - **Upload limits:** 10 MB per resume (PDF/DOCX/TXT), 500 MB per video clip, filename sanitisation and path-traversal checks on every upload.
 - **Tombstoned deletes:** deleting a session (or clearing history) aborts in-flight background writers, removes DB rows, and unlinks the session's uploaded clips and resumes from disk.
+
+Found a security issue? Please report it privately via [SECURITY.md](SECURITY.md) rather than opening a public issue.
 
 ---
 
@@ -186,9 +217,9 @@ ai-interview-coach/
 │   ├── app/                          # shared AI service modules reused by backend_app (vision, whisper, prompts, config)
 │   └── scripts/                      # standalone verification scripts (run from backend/)
 ├── frontend/
-│   ├── src/pages/                    # Home, InterviewSetup, InterviewSession, Drill, Dashboard, History, Results, Settings…
+│   ├── src/pages/                    # Home, Drill, Dashboard, History, Results, ReportView, Settings, Pricing…
 │   ├── src/components/Interview/     # InterviewSession, AnswerCountdown, VideoFeed, LiveTranscript, ControlPanel…
-│   ├── src/constants/brand.js        # brand strings, repo URL (set your GitHub URL here!) and theme tokens
+│   ├── src/constants/brand.js        # brand strings, repository URL and theme tokens
 │   └── public/models/, mediapipe-wasm/ # local face-landmarker model and MediaPipe WASM binaries
 └── data/                             # local SQLite DB, videos/, reports/ (all gitignored)
 ```
@@ -209,11 +240,21 @@ Interactive OpenAPI docs: <http://localhost:8000/docs>
 | `POST /api/interviews/{id}/answers` | Submit an answer transcript |
 | `DELETE /api/interviews/{id}` / `DELETE /api/interviews/` | Delete one session / clear all history (removes media from disk) |
 | `POST /api/drill/upload-resume` | Upload a resume for Drill mode (10 MB cap) |
+| `POST /api/drill/next` / `POST /api/drill/score` | Fetch next Drill question / score a Drill answer |
 | `POST /api/analysis/analyze` | Run vision + speech + content analysis |
-| `GET /api/reports/{id}` | Fetch the scored debrief report |
+| `GET /api/reports/{id}` / `POST /api/reports/{id}/coach-rewrite` | Fetch scored debrief report / generate AI ideal answer rewrite |
 | `GET/POST /api/llm/*` | Provider registry, model discovery, test connection, active config |
 | `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge neural TTS (buffered / streaming MSE audio, `prefetch` flag supported) |
 | `GET /api/tts/diagnose` | Live Edge TTS connectivity probe |
+
+---
+
+## Community & support
+
+- **Questions & discussions:** [GitHub Discussions](https://github.com/CJstate/ai-interview-coach/discussions)
+- **Bug reports & feature requests:** [GitHub Issues](https://github.com/CJstate/ai-interview-coach/issues/new/choose) (use the issue forms; never paste API keys)
+- **Security vulnerabilities:** [Private vulnerability reporting](https://github.com/CJstate/ai-interview-coach/security/advisories/new) — see [SECURITY.md](SECURITY.md)
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md). Pull requests are welcome!
 
 ---
 
@@ -231,13 +272,11 @@ If it helped you land an offer or you just want to say thanks, a voluntary milk-
   <img src="docs/sponsor/wechat-sponsor.png" alt="WeChat Pay QR code — voluntary sponsorship" width="260" />
 </p>
 
-<sub>Scan with the WeChat app, or long-press / save the image on mobile to recognize it. Never scanned QR codes posted on untrusted mirrors — always pay through the official WeChat Pay screen.</sub>
+<sub>Scan with the WeChat app, or long-press / save the image on mobile to recognize it. Never scan QR codes posted on untrusted mirrors — always confirm you are on the official WeChat Pay screen before paying.</sub>
 
 </details>
 
-## Contributing
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome.
+---
 
 ## License
 

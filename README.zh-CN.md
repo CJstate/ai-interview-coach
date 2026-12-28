@@ -12,13 +12,13 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases)
+[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases/latest)
 [![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
-[![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor)
+[![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor请喝杯奶茶)
 
-**[下载 v1.0.0 源码](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[提交问题反馈](https://github.com/CJstate/ai-interview-coach/issues)** &nbsp;·&nbsp; **[English README](README.md)**
+**[⬇ 下载最新版本](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ 快速开始](#快速开始)** &nbsp;·&nbsp; **[💬 讨论交流](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 提交反馈](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
 
 </div>
 
@@ -27,6 +27,23 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 <p align="center">
   <sub><strong>▶ 点击播放并打开声音 🔊 即可听到 BGM</strong>——28 秒、1080p，全部展示真实产品界面、本地 Whisper 语音识别与真实 LLM 评分/改写（演示简历为虚构人物）。支持中英文面试。</sub>
 </p>
+
+---
+
+## 目录
+
+- [界面预览](#界面预览)
+- [为什么选择它](#为什么选择它)
+- [技术栈](#技术栈)
+- [快速开始](#快速开始)
+- [配置 AI 服务商](#配置-ai-服务商)
+- [环境变量](#环境变量)
+- [安全模型](#安全模型)
+- [项目目录结构](#项目目录结构)
+- [API 概览](#api-概览)
+- [社区与支持](#社区与支持)
+- [Sponsor（请喝杯奶茶）](#sponsor请喝杯奶茶)
+- [许可证](#许可证)
 
 ---
 
@@ -50,12 +67,13 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 - **多模态综合评分**——STAR 内容质量 + 视觉表现（眼神专注、头部稳定、面部投入度、仪态沉稳）+ 语音节奏（语速词数、填充词、流利度）。
 - **给出可用的高分改写，而不只是一个分数**——每题给出亮点与改进建议，并一键生成 95+ 水准的理想答案改写。
 - **看板与历史记录绑定真实数据**——所有统计实时反映你的真实面试历史，删除历史记录后统计同步清空。绝不用演示数据冒充你的成绩。
-- **接入任意 LLM**——内置 23 家服务商（NVIDIA NIM、OpenAI、Claude、Gemini、DeepSeek、通义千问、Kimi、Groq、OpenRouter、Ollama、LM Studio……），并支持无限自定义 OpenAI 兼容接口。
+- **接入任意 LLM**——内置 22 家服务商预设（NVIDIA NIM、OpenAI、Claude、Gemini、DeepSeek、通义千问、Kimi、Groq、OpenRouter、Ollama、LM Studio……），并支持无限自定义 OpenAI 兼容接口。
+- **中英双语开箱即用**——默认英文界面，可一键切换简体中文；界面语言与面试官朗读语言独立控制互不干扰。
 - **100% 免费 & MIT 开源**——无需注册账号、无付费墙、无追踪代码。
 
 ---
 
-## 技术栈（与实际代码一致）
+## 技术栈
 
 | 层级 | 实际使用技术 |
 |---|---|
@@ -76,13 +94,20 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
   1. **题目文本 → Microsoft Edge TTS**（`speech.platform.bing.com`）用于合成面试官声音，需要联网；若 Edge TTS 不可达，会自动回退到浏览器内置语音。
   2. **Prompt（简历摘录、回答转写文本、岗位描述）→ 你在设置中选择的大模型服务商。** 你可以将其指向**本地 Ollama / LM Studio** 服务，使 Prompt 也完全留在本机。
   3. **字体：** `index.html` 会加载 Google Fonts（`Inter`、`JetBrains Mono`、`Noto Sans SC`），离线时自动回退到系统字体。
-- **密钥：** 你在设置中粘贴的 API 密钥保存在 `backend/data/llm_config.json`（已被 gitignore，明文存储——本应用定位为单用户本地工具），且**绝不会在任何 API 响应中返回**。请勿将 `8000` 端口暴露到局域网或公网。
+- **密钥：** 你在设置中粘贴的 API 密钥保存在 `backend/data/llm_config.json`（已被 gitignore，明文存储——本应用定位为单用户本地工具），且**绝不会在任何 API 响应中返回**。请勿将 `8000` 端口暴露到局域网或公网。详见 [SECURITY.md](SECURITY.md)。
 
 ---
 
 ## 快速开始
 
 前置依赖：**Python 3.10 或 3.11**（推荐 3.11）、**Node.js 18+**，以及 `PATH` 中的 `ffmpeg`（可选；没有 `ffmpeg` 时由 PyAV 负责解码）。如果 `ffmpeg.exe` 在非标准路径，请设置 `FFMPEG_PATH`。
+
+从 [最新 Release](https://github.com/CJstate/ai-interview-coach/releases/latest) 下载源码压缩包，或直接用 Git 克隆：
+
+```bash
+git clone https://github.com/CJstate/ai-interview-coach.git
+cd ai-interview-coach
+```
 
 ### 方式 A —— 一键启动（Windows）
 
@@ -138,6 +163,10 @@ npm run dev
 
 如需完全本地、零 API 费用的推理，可在设置中选择 **Ollama**（`http://localhost:11434/v1`）或 **LM Studio**，无需 API Key。
 
+<p align="center">
+  <img src="docs/screenshots/open-source.png" alt="免费开源 — 支持接入任意大模型" width="860" />
+</p>
+
 ---
 
 ## 环境变量
@@ -160,13 +189,15 @@ npm run dev
 
 ---
 
-## 安全模型（单用户本地应用）
+## 安全模型
 
 - **默认仅监听回环地址**（`127.0.0.1`），并通过 `TrustedHostMiddleware` 拦截局域网访问与 DNS 重绑定 Host 请求头。
 - **跨源写入保护：** 携带非回环 `Origin` 请求头的状态变更请求（`POST`/`PUT`/`PATCH`/`DELETE`）一律返回 `403` 拒绝，防止外部网页通过 CSRF / `no-cors` 篡改你的本地设置。
 - **CORS 限制：** 仅允许回环来源（任意端口的 `localhost`、`127.0.0.1`、`[::1]`）以及 `CORS_ALLOW_ORIGINS` 中声明的来源，且关闭凭证携带。
 - **上传限制：** 单份简历最大 10 MB（PDF/DOCX/TXT），单个视频片段最大 500 MB，所有上传均做文件名清洗与路径穿越检查。
 - **墓碑式删除：** 删除某场面试（或清空历史）会中止正在写入的后台任务、删除数据库行，并从磁盘移除该面试的视频与简历文件。
+
+发现安全漏洞请通过 [SECURITY.md](SECURITY.md) 中的私密渠道报告，请勿直接公开提交 Issue。
 
 ---
 
@@ -187,7 +218,7 @@ ai-interview-coach/
 │   ├── app/                          # backend_app 复用的共享 AI 服务模块（视觉、Whisper、prompt、配置）
 │   └── scripts/                      # 独立验证脚本（在 backend/ 下运行）
 ├── frontend/
-│   ├── src/pages/                    # 首页、面试准备、面试进行页、专项练习、数据看板、历史记录、报告、设置…
+│   ├── src/pages/                    # Home、Drill、Dashboard、History、Results、ReportView、Settings、Pricing…
 │   ├── src/components/Interview/     # 面试主组件、倒计时、视频流、实时转写、控制面板…
 │   ├── src/constants/brand.js        # 品牌文案、仓库地址与主题令牌
 │   └── public/models/, mediapipe-wasm/ # 本地人脸关键点模型与 MediaPipe WASM 二进制文件
@@ -210,13 +241,21 @@ ai-interview-coach/
 | `POST /api/interviews/{id}/answers` | 提交回答转写文本 |
 | `DELETE /api/interviews/{id}` / `DELETE /api/interviews/` | 删除单场面试 / 清空全部历史（同时删除磁盘媒体文件） |
 | `POST /api/drill/upload-resume` | 为专项练习上传简历（上限 10 MB） |
+| `POST /api/drill/next` / `POST /api/drill/score` | 获取下一道专项练习题 / 给专项练习答案评分 |
 | `POST /api/analysis/analyze` | 运行视觉 + 语音 + 内容综合分析 |
-| `GET /api/reports/{id}` | 获取评分后的复盘报告 |
+| `GET /api/reports/{id}` / `POST /api/reports/{id}/coach-rewrite` | 获取评分后的复盘报告 / 生成 AI 理想答案改写 |
 | `GET/POST /api/llm/*` | 服务商列表、模型发现、连接测试、当前激活配置 |
 | `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge 神经语音合成（缓冲返回 / MSE 流式音频，支持 `prefetch` 预取） |
 | `GET /api/tts/diagnose` | Edge TTS 连通性实时探测 |
 
 ---
+
+## 社区与支持
+
+- **提问与交流：** [GitHub Discussions](https://github.com/CJstate/ai-interview-coach/discussions)
+- **问题反馈与功能建议：** [GitHub Issues](https://github.com/CJstate/ai-interview-coach/issues/new/choose)（请使用表单模板，切勿粘贴 API Key）
+- **安全漏洞报告：** [私密漏洞报告通道](https://github.com/CJstate/ai-interview-coach/security/advisories/new)，详见 [SECURITY.md](SECURITY.md)
+- **参与贡献：** 请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 与 [行为准则](CODE_OF_CONDUCT.md)，欢迎提交 Pull Request。
 
 ---
 
@@ -238,9 +277,7 @@ AI Interview Coach **永久免费、MIT 开源**，所有功能不付费也能�
 
 </details>
 
-## 参与贡献
-
-请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，欢迎提交 Issue 和 Pull Request。
+---
 
 ## 许可证
 

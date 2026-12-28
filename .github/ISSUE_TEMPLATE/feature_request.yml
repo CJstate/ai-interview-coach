@@ -1,0 +1,33 @@
+name: Feature request
+description: Suggest an idea or improvement for AI Interview Coach
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have a question or want to discuss an idea first? Use [GitHub Discussions](https://github.com/CJstate/ai-interview-coach/discussions).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe your use case (e.g., what interview scenario or workflow is hard today).
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What would you like to happen? Be as concrete as possible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds or alternative approaches you have thought about.
+    validations:
+      required: false

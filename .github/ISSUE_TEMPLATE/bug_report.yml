@@ -1,0 +1,84 @@
+name: Bug report
+description: Something is broken or behaving unexpectedly
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+        **Never paste API keys, passwords, `.env` contents, or personal resume details here.** Redact all secrets.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug and what you expected instead.
+      placeholder: I uploaded a PDF resume and clicked Start Interview, but...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Minimal steps that trigger the problem every time.
+      placeholder: |
+        1. Open http://localhost:5173
+        2. Go to Settings and select ...
+        3. Upload resume and click ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Interview session (questions / voice / flow)
+        - Drill mode
+        - Resume upload & parsing
+        - Speech-to-text (Whisper / microphone)
+        - Text-to-speech (Edge voice / playback)
+        - LLM provider configuration
+        - Scoring / report / AI rewrite
+        - Dashboard / history
+        - Camera / face tracking
+        - UI language / theme
+        - Installation / startup scripts
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 / macOS 15 / Ubuntu 24.04
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Python / Node / Browser versions
+      placeholder: Python 3.11.9, Node 20.19, Chrome 131
+    validations:
+      required: false
+
+  - type: dropdown
+    id: language
+    attributes:
+      label: UI language when the bug occurred
+      options:
+        - English
+        - 简体中文 (Chinese)
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / console output
+      description: Browser DevTools console errors and/or backend terminal tracebacks. Redact any API keys.
+      render: text

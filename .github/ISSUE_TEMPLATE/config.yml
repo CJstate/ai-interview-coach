@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or general discussion
+    url: https://github.com/CJstate/ai-interview-coach/discussions
+    about: Ask usage questions, share setups, or discuss ideas in Discussions.
+  - name: Security vulnerability (private)
+    url: https://github.com/CJstate/ai-interview-coach/security/advisories/new
+    about: Report security issues privately. Never post vulnerabilities or API keys in public issues.
