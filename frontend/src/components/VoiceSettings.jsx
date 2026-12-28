@@ -42,15 +42,24 @@ function readStored(key) {
   }
 }
 
-function voiceDisplay(id, fallbackLabel) {
+function voiceDisplay(id, fallbackLabel, t) {
   if (SHORT_LABELS[id]) {
     const label = fallbackLabel || '';
-    const desc = label.match(/（([^，）]+)/)?.[1] || (id.startsWith('zh-HK') ? '粤语' : id.startsWith('zh-TW') ? '台湾国语' : '普通话');
-    return { name: SHORT_LABELS[id].split(' ')[0], sub: `${SHORT_LABELS[id].split(' ')[1]} · ${desc}` };
+    const rawDesc = label.match(/（([^，）]+)/)?.[1];
+    const keyDesc = rawDesc && !/[\u4e00-\u9fff]/.test(rawDesc)
+      ? rawDesc
+      : (id.startsWith('zh-HK') ? '粤语' : id.startsWith('zh-TW') ? '台湾国语' : '普通话');
+    const parts = SHORT_LABELS[id].split(' ');
+    if (t) { const enName = t(parts[0]); return { name: enName, sub: enName === parts.slice(1).join(' ') ? t(keyDesc) : `${parts.slice(1).join(' ')} · ${t(keyDesc)}` }; }
+    return { name: parts[0], sub: `${parts.slice(1).join(' ')} · ${keyDesc}` };
   }
   const label = fallbackLabel || id;
   const base = label.split(' (')[0].split('（')[0].trim();
   const meta = label.match(/\(([^,)]+)/)?.[1] || label.match(/（([^，）]+)/)?.[1];
+  if (t) {
+    if (meta && !/[\u4e00-\u9fff]/.test(meta)) return { name: base, sub: meta.replace(/\s*,\s*/g, ' · ') };
+    return { name: base, sub: '' };
+  }
   const cleaned = meta
     ? meta
         .replace('US female, warm', '美式女声 · 温暖')
@@ -213,7 +222,7 @@ export default function VoiceSettings() {
   };
 
   const renderCard = (voiceId, label, langKey, engineTag) => {
-    const { name, sub } = voiceDisplay(voiceId, label);
+    const { name, sub } = voiceDisplay(voiceId, label, t);
     const active = selected[langKey] === voiceId;
     const spinning = auditioning === voiceId;
     return (
@@ -277,7 +286,7 @@ export default function VoiceSettings() {
 
   const findName = (id) => {
     const e = edgeVoices.find((v) => v.id === id);
-    if (e) return `${voiceDisplay(id, e.label).name}`;
+    if (e) return `${voiceDisplay(id, e.label, t).name}`;
     return id;
   };
 
@@ -294,7 +303,7 @@ export default function VoiceSettings() {
           <strong className="font-semibold">{findName(selected.en)}</strong>
         </span>
         <span className="text-[rgb(var(--c-text-primary))]">
-          <span className="text-[rgb(var(--c-text-muted))]">{t('中文')}: </span>
+          <span className="text-[rgb(var(--c-text-muted))]">{t('Chinese')}: </span>
           <strong className="font-semibold">{findName(selected.zh)}</strong>
         </span>
       </div>

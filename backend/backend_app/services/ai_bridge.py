@@ -3886,7 +3886,7 @@ def build_local_resume_questions(
     role: str = "",
     interview_type: str = "behavioral",
     asked: list[str] | None = None,
-    language: str = "zh",
+    language: str = "en",
     count: int = 1,
     categories: list[str] | None = None,
     avoid_anchors: list[str] | None = None,
@@ -3901,7 +3901,7 @@ def build_local_resume_questions(
     projects = anchors["projects"]
     employers = anchors["employers"]
     achievements = anchors["achievements"]
-    zh = str(language or "zh").lower().startswith("zh")
+    zh = str(language or "en").lower().startswith("zh")
     raw_role = (role or "").strip()
     if zh:
         r = raw_role or "应聘岗位"

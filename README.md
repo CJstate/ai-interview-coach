@@ -1,3 +1,5 @@
+<p align="center"><strong>English</strong> &nbsp;|&nbsp; <a href="README.zh-CN.md">简体中文</a></p>
+
 <div align="center">
 
 <img src="docs/brand/logo.svg" width="84" alt="AI Interview Coach logo" />
@@ -15,19 +17,17 @@ An **open-source, local-first AI mock interview coach** — resume-tailored ques
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
 
-**[▶ Download 1080p MP4](https://github.com/CJstate/ai-interview-coach/releases/latest/download/ai-interview-coach-demo.mp4)** &nbsp;·&nbsp; **[Download v1.0.0](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)**
+**[Download v1.0.0 Source](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[Report a bug](https://github.com/CJstate/ai-interview-coach/issues)** &nbsp;·&nbsp; **[Chinese README](README.zh-CN.md)**
 
 </div>
 
 https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 
 <p align="center">
-  <sub><strong>▶ Click play &amp; unmute 🔊 for original BGM</strong> — 28s, 1080p, 100% real product UI, local Whisper transcription &amp; real LLM scoring/rewrites (demo resume is fictional). English &amp; 中文 supported.</sub>
+  <sub><strong>▶ Click play &amp; unmute 🔊 for BGM</strong> — 28s, 1080p, 100% real product UI, local Whisper transcription &amp; real LLM scoring/rewrites (demo resume is fictional). English &amp; Chinese interviews supported.</sub>
 </p>
 
 ---
-
-> **中文简介**：本地优先的 AI 模拟面试教练——简历定向出题（中英双语）、Edge 神经语音面试官、本地 Whisper 语音转写、视线与姿态分析、STAR 评分与 AI 高分示范改写。无需账号、无付费墙、MIT 开源。
 
 ## Preview
 
@@ -44,8 +44,8 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 ## Why try it
 
 - **Practice with a real interviewer feel** — 3D/landmark visual telemetry, a live timer capsule, spoken questions, per-answer follow-ups, and a debrief report.
-- **Resume-aware questioning** — Upload a PDF / DOCX / TXT resume and the LLM grounds questions in your real internships and projects (no awkward 「介绍一下你提到的课程」 generic prompts), falling back to a curated bank when no resume is uploaded.
-- **Drill mode (专项练习)** — One question, one answer, one score in about two minutes. No camera needed. Behavioural or technical tracks, resume-driven or general.
+- **Resume-aware questioning** — Upload a PDF / DOCX / TXT resume and the LLM grounds questions in your real internships and projects (never awkward prompts like "describe the coursework you mentioned"), falling back to a curated bank when no resume is uploaded.
+- **Drill mode (targeted single-question practice)** — One question, one answer, one score in about two minutes. No camera needed. Behavioural or technical tracks, resume-driven or general.
 - **Multimodal scoring** — STAR content quality + vision (eye contact, head stability, facial engagement, composure) + audio (words-per-minute pacing, filler words, fluency).
 - **Actionable rewrite, not just a score** — Per-question strengths and improvements, plus a 95+ benchmark ideal answer rewrite.
 - **Dashboard & History bound to real data** — Analytics reflect your actual interview history in real time and clear when you delete sessions. No demo data pretending to be yours.

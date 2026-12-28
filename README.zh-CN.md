@@ -1,0 +1,226 @@
+<p align="center"><a href="README.md">English</a> &nbsp;|&nbsp; <strong>简体中文</strong></p>
+
+<div align="center">
+
+<img src="docs/brand/logo.svg" width="84" alt="AI Interview Coach 标志" />
+
+# AI Interview Coach
+
+**基于你的简历练习。按内容含金量打分。自信走进面试间。**
+
+一款**开源、本地优先的 AI 模拟面试教练**——简历定向出题、面试官语音朗读、本地 Whisper 语音识别、STAR 结构化评分、AI 高分示范改写与真实成长追踪。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml/badge.svg)](https://github.com/CJstate/ai-interview-coach/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/CJstate/ai-interview-coach?color=5b8cff)](https://github.com/CJstate/ai-interview-coach/releases)
+[![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
+[![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
+[![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
+
+**[下载 v1.0.0 源码](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[提交问题反馈](https://github.com/CJstate/ai-interview-coach/issues)** &nbsp;·&nbsp; **[English README](README.md)**
+
+</div>
+
+https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
+
+<p align="center">
+  <sub><strong>▶ 点击播放并打开声音 🔊 即可听到 BGM</strong>——28 秒、1080p，全部展示真实产品界面、本地 Whisper 语音识别与真实 LLM 评分/改写（演示简历为虚构人物）。支持中英文面试。</sub>
+</p>
+
+---
+
+## 界面预览
+
+| 基于简历的面试准备与岗位匹配度 | 简历定制专项练习（语音作答，无需摄像头） |
+|---|---|
+| ![New Interview](docs/screenshots/hero.png) | ![Drill](docs/screenshots/drill-studio.png) |
+
+| AI 高分示范改写（STAR 拆解） | 真实成长数据看板 |
+|---|---|
+| ![AI Ideal Answer Rewrite](docs/screenshots/report-rewrite.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+---
+
+## 为什么选择它
+
+- **真实面试官体验**——3D 关键点视觉遥测、实时计时胶囊、语音朗读题目、逐题追问与复盘报告。
+- **简历感知出题**——上传 PDF / DOCX / TXT 简历，LLM 围绕你真实的实习与项目经历提问（不会把课程当成项目来提问，也不会生硬地套用模板），未上传简历时自动回退到精选题库。
+- **专项练习（Drill 模式）**——一题、一答、一评分，两分钟左右完成。无需摄像头；可选行为面或技术面，简历驱动或通用题。
+- **多模态综合评分**——STAR 内容质量 + 视觉表现（眼神专注、头部稳定、面部投入度、仪态沉稳）+ 语音节奏（语速词数、填充词、流利度）。
+- **给出可用的高分改写，而不只是一个分数**——每题给出亮点与改进建议，并一键生成 95+ 水准的理想答案改写。
+- **看板与历史记录绑定真实数据**——所有统计实时反映你的真实面试历史，删除历史记录后统计同步清空。绝不用演示数据冒充你的成绩。
+- **接入任意 LLM**——内置 23 家服务商（NVIDIA NIM、OpenAI、Claude、Gemini、DeepSeek、通义千问、Kimi、Groq、OpenRouter、Ollama、LM Studio……），并支持无限自定义 OpenAI 兼容接口。
+- **100% 免费 & MIT 开源**——无需注册账号、无付费墙、无追踪代码。
+
+---
+
+## 技术栈（与实际代码一致）
+
+| 层级 | 实际使用技术 |
+|---|---|
+| 前端 | React 18、Vite 7、Tailwind CSS、Three.js / R3F、GSAP、Recharts |
+| 浏览器端人脸追踪 | `@mediapipe/tasks-vision` `FaceLandmarker`（468 个关键点，本地 `.task` 模型打包在 `frontend/public/models/`） |
+| 后端 | Python 3.10–3.11、FastAPI（`backend_app.main:app`）、SQLAlchemy 2.0、SQLite（WAL 模式） |
+| 语音识别（ASR） | 本地 CPU 运行 `faster-whisper`（模型缓存在 `backend/.cache/`），可选 `ffmpeg` 音频归一化 |
+| 语音合成（TTS） | **Microsoft Edge 神经语音（`edge-tts`）** 通过 HTTP 流式传输并用 MediaSource Extensions（MSE）播放，后端采用串行优先级队列降低延迟并支持预取 |
+| 服务端视觉评分 | MediaPipe + OpenCV 分析上传的视频片段 |
+| LLM | 通过 `openai` Python SDK 接入任意 OpenAI 兼容的 `/v1/chat/completions` 接口 |
+
+### 隐私与网络请求——如实说明
+
+本应用是**媒体数据本地优先**，但并非完全断网运行：
+
+- **留在你本机的数据：** 录制的摄像头视频、人脸关键点、Whisper 转写文本以及 SQLite 数据库（`data/interview_coach.db`）。删除对应面试记录或清空历史时，录音录像片段和简历文件也会从磁盘一并删除。
+- **会离开本机的数据：**
+  1. **题目文本 → Microsoft Edge TTS**（`speech.platform.bing.com`）用于合成面试官声音，需要联网；若 Edge TTS 不可达，会自动回退到浏览器内置语音。
+  2. **Prompt（简历摘录、回答转写文本、岗位描述）→ 你在设置中选择的大模型服务商。** 你可以将其指向**本地 Ollama / LM Studio** 服务，使 Prompt 也完全留在本机。
+  3. **字体：** `index.html` 会加载 Google Fonts（`Inter`、`JetBrains Mono`、`Noto Sans SC`），离线时自动回退到系统字体。
+- **密钥：** 你在设置中粘贴的 API 密钥保存在 `backend/data/llm_config.json`（已被 gitignore，明文存储——本应用定位为单用户本地工具），且**绝不会在任何 API 响应中返回**。请勿将 `8000` 端口暴露到局域网或公网。
+
+---
+
+## 快速开始
+
+前置依赖：**Python 3.10 或 3.11**（推荐 3.11）、**Node.js 18+**，以及 `PATH` 中的 `ffmpeg`（可选；没有 `ffmpeg` 时由 PyAV 负责解码）。如果 `ffmpeg.exe` 在非标准路径，请设置 `FFMPEG_PATH`。
+
+### 方式 A —— 一键启动（Windows）
+
+1. 双击 **`start.bat`**。首次运行会自动创建 `backend/venv`、安装 Python 与 npm 依赖，并将 `.env.example` 复制为 `.env`。
+2. 会自动打开两个终端窗口（后端 `http://127.0.0.1:8000`，前端 `http://localhost:5173`）。
+3. 浏览器打开 **<http://localhost:5173>**。
+
+macOS / Linux（先执行 `chmod +x setup.sh start.sh`）：
+
+```bash
+./setup.sh     # 创建 backend/venv，安装 requirements.txt 与 npm 包，生成 .env
+./start.sh     # 启动后端 backend_app.main:app（127.0.0.1:8000）与前端 Vite（5173）
+```
+
+### 方式 B —— 手动命令启动
+
+```bash
+# 终端 1 —— 后端（在 backend/ 目录下执行）
+cd backend
+python -m venv venv
+source venv/bin/activate          # Windows PowerShell: .\venv\Scripts\Activate.ps1
+                                  # Windows CMD:        .\venv\Scripts\activate.bat
+pip install -r requirements.txt
+python -m uvicorn backend_app.main:app --host 127.0.0.1 --port 8000
+```
+
+```bash
+# 终端 2 —— 前端（在 frontend/ 目录下执行）
+cd frontend
+npm install
+npm run dev
+```
+
+> **重要：** 启动后端时必须使用 **`backend_app.main:app`**。仓库中另有 `backend/app/`，存放的是 `backend_app` 复用的共享 AI 服务模块（`transcription_service`、`content_service`、prompt 配置等），以及一个旧版 `app.main:app` 入口——**旧入口不包含面试、专项练习、TTS 和 LLM 路由**，启动它会导致大量 404。
+>
+> 验证后端是否正确启动：访问 `curl http://localhost:8000/api/health`，应返回 `"service": "ai-interview-coach"` 和 `"api": "backend_app"`。
+
+首次运行说明：
+- SQLite 数据表会自动创建在 `data/interview_coach.db`（仓库根目录下的 `data/`）。
+- 服务端人脸关键点模型（`backend/models/face_landmarker.task`）会在首次服务端视觉分析时自动下载一次。
+- `faster-whisper` 模型会自动下载到 `backend/.cache/huggingface/`。代码默认模型为 `base.en`（仅英文）；如果进行**中文或中英混合面试**，请在 `backend/.env` 中设置 `WHISPER_MODEL=small`（或 `base`）。
+
+---
+
+## 配置 AI 服务商
+
+1. 打开 **Settings（模型与设置）**：<http://localhost:5173/settings>
+2. 选择服务商，粘贴 API Key，点击 **Test Connection（测试连接）**，然后将该服务商和模型设为当前激活配置。
+
+密钥读取优先级：**设置页界面（`llm_config.json`）→ 环境变量 → `backend/.env`**。
+
+默认服务商为 `nvidia_nim`（NVIDIA NIM），默认模型为 `nvidia/nemotron-3-super-120b-a12b`（同时也提供 `nvidia/nemotron-3-ultra-550b-a55b` 选项）。模型列表会通过 `GET {base_url}/models` 实时拉取并缓存，网络失败时回退到内置推荐列表。
+
+如需完全本地、零 API 费用的推理，可在设置中选择 **Ollama**（`http://localhost:11434/v1`）或 **LM Studio**，无需 API Key。
+
+---
+
+## 环境变量
+
+`backend/.env` 为可选配置——可从 `backend/.env.example` 复制生成。
+
+| 变量名 | 默认值 | 作用 |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///./data/interview_coach.db`（仓库根目录） | SQLite 数据库路径（相对路径以仓库根目录解析） |
+| `WHISPER_MODEL` | `base.en`（代码默认；中英双语请在 `.env` 设为 `small`） | faster-whisper 模型规格（`base.en` 仅支持英文） |
+| `CONTENT_MODEL` | `nvidia/nemotron-3-ultra-550b-a55b`（界面未选模型时的兜底） | `backend_app` LLM 调用的兜底模型（默认服务商 `nvidia_nim`） |
+| `CONTENT_MAX_TOKENS` | `1600` | 内容评分最大 token 数 |
+| `CV_FRAME_SAMPLE_INTERVAL` | `1`（代码）/ `3`（`.env` 推荐） | 视频抽帧间隔（每 N 帧处理一次） |
+| `NVIDIA_API_KEY` / `OPENAI_API_KEY` / … | — | 可选的服务商密钥兜底（推荐在设置页配置） |
+| `FFMPEG_PATH` | 自动检测（`tools/ffmpeg`、`PATH`） | 指定 `ffmpeg` 可执行文件路径 |
+| `BACKEND_HOST` / `BACKEND_PORT` | `127.0.0.1` / `8000` | 监听地址（`python -m backend_app.main` 会读取 `BACKEND_HOST`） |
+| `ALLOWED_HOSTS` | `localhost,127.0.0.1,[::1]`（外加测试主机） | Host 请求头白名单（防 DNS 重绑定） |
+| `CORS_ALLOW_ORIGINS` | — | 额外允许的浏览器来源（逗号分隔） |
+| `LOG_LEVEL` | `WARNING` / `INFO` | 日志详细程度 |
+
+---
+
+## 安全模型（单用户本地应用）
+
+- **默认仅监听回环地址**（`127.0.0.1`），并通过 `TrustedHostMiddleware` 拦截局域网访问与 DNS 重绑定 Host 请求头。
+- **跨源写入保护：** 携带非回环 `Origin` 请求头的状态变更请求（`POST`/`PUT`/`PATCH`/`DELETE`）一律返回 `403` 拒绝，防止外部网页通过 CSRF / `no-cors` 篡改你的本地设置。
+- **CORS 限制：** 仅允许回环来源（任意端口的 `localhost`、`127.0.0.1`、`[::1]`）以及 `CORS_ALLOW_ORIGINS` 中声明的来源，且关闭凭证携带。
+- **上传限制：** 单份简历最大 10 MB（PDF/DOCX/TXT），单个视频片段最大 500 MB，所有上传均做文件名清洗与路径穿越检查。
+- **墓碑式删除：** 删除某场面试（或清空历史）会中止正在写入的后台任务、删除数据库行，并从磁盘移除该面试的视频与简历文件。
+
+---
+
+## 项目目录结构
+
+```
+ai-interview-coach/
+├── start.bat / start.sh / setup.sh   # 一键本地启动与初始化脚本
+├── README.md / README.zh-CN.md       # 英文 / 简体中文说明文档
+├── backend/
+│   ├── requirements.txt
+│   ├── .env.example                  # 复制为 .env（已被 gitignore）
+│   ├── backend_app/                  # 主 FastAPI 应用：入口为 backend_app.main:app
+│   │   ├── main.py
+│   │   ├── api/routes/               # 面试、专项练习、分析、报告、LLM、TTS、转写、简历洞察
+│   │   ├── services/                 # ai_bridge、llm_config、providers、题库、会话分析
+│   │   └── database/                 # SQLAlchemy 模型、迁移、数据库引擎
+│   ├── app/                          # backend_app 复用的共享 AI 服务模块（视觉、Whisper、prompt、配置）
+│   └── scripts/                      # 独立验证脚本（在 backend/ 下运行）
+├── frontend/
+│   ├── src/pages/                    # 首页、面试准备、面试进行页、专项练习、数据看板、历史记录、报告、设置…
+│   ├── src/components/Interview/     # 面试主组件、倒计时、视频流、实时转写、控制面板…
+│   ├── src/constants/brand.js        # 品牌文案、仓库地址与主题令牌
+│   └── public/models/, mediapipe-wasm/ # 本地人脸关键点模型与 MediaPipe WASM 二进制文件
+└── data/                             # 本地 SQLite 数据库、videos/、reports/（均已 gitignore）
+```
+
+---
+
+## API 概览
+
+交互式 OpenAPI 文档：<http://localhost:8000/docs>
+
+| 接口 | 作用 |
+|---|---|
+| `GET /api/health` | 健康检查与服务标识（`service: "ai-interview-coach"`） |
+| `POST /api/interviews/start` | 创建一场面试会话 |
+| `POST /api/interviews/{id}/resume` | 上传并解析某场面试的简历 |
+| `POST /api/interviews/{id}/bootstrap` | 生成面试题目（结合简历与岗位） |
+| `POST /api/interviews/{id}/upload-video` | 上传回答视频片段 |
+| `POST /api/interviews/{id}/answers` | 提交回答转写文本 |
+| `DELETE /api/interviews/{id}` / `DELETE /api/interviews/` | 删除单场面试 / 清空全部历史（同时删除磁盘媒体文件） |
+| `POST /api/drill/upload-resume` | 为专项练习上传简历（上限 10 MB） |
+| `POST /api/analysis/analyze` | 运行视觉 + 语音 + 内容综合分析 |
+| `GET /api/reports/{id}` | 获取评分后的复盘报告 |
+| `GET/POST /api/llm/*` | 服务商列表、模型发现、连接测试、当前激活配置 |
+| `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge 神经语音合成（缓冲返回 / MSE 流式音频，支持 `prefetch` 预取） |
+| `GET /api/tts/diagnose` | Edge TTS 连通性实时探测 |
+
+---
+
+## 参与贡献
+
+请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，欢迎提交 Issue 和 Pull Request。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 AI Interview Coach Contributors.

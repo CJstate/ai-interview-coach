@@ -999,7 +999,7 @@ const generateRemainingQuestions = async (selfIntroTranscript, { stayOnCurrent =
         console.warn(
           "[interview] this session was deleted while questions were generating; returning to history",
         );
-        toast.info('该面试已被删除，正在返回历史页面…');
+        toast.info(t('该面试已被删除，正在返回历史页面…'));
         setTtsState('failed');
         setTtsDetail('session deleted');
         stopSpeaking();
@@ -1052,7 +1052,7 @@ const generateRemainingQuestions = async (selfIntroTranscript, { stayOnCurrent =
       // 原来的红色 toast 在第一次重试开始前就弹出，并会跟到报告页上；面板里的转圈
       // 已经在表达"还在工作"，这里只留一条不需要用户处理的轻提示。真正重试全部
       // 失败后才升级为红色错误。
-      toast.info('题目生成较慢，正在自动重试…', 3000)
+      toast.info(t('题目生成较慢，正在自动重试…'), 3000)
 
       // 最多自动重试 2 次（短退避 1.5s / 4s）。面试仍在进行（桥接题可答），
       // 重试期间不锁 UI；退避必须短，否则用户要在"可能已经恢复"和"永远转圈"
@@ -1086,7 +1086,7 @@ const generateRemainingQuestions = async (selfIntroTranscript, { stayOnCurrent =
           if (!retryResponse.ok) throw new Error(`HTTP ${retryResponse.status}`);
           const retryData = await retryResponse.json();
           if (retryData.session_deleted || retryData.source === "cancelled") {
-            toast.info('该面试已被删除，正在返回历史页面…');
+            toast.info(t('该面试已被删除，正在返回历史页面…'));
             stopSpeaking();
             stopWebCam();
             generationActiveRef.current = false;
@@ -1119,7 +1119,7 @@ const generateRemainingQuestions = async (selfIntroTranscript, { stayOnCurrent =
           setQuestionsReady(true);
           setQuestionSource(retryData.resume_used ? "nim+resume" : "nim");
           recovered = true;
-          toast.success('题目已生成。');
+          toast.success(t('题目已生成。'));
         } catch (retryError) {
           console.warn(`[interview] generation retry ${attempt}/${maxRetries} failed:`,
             retryError?.message || retryError);
@@ -1130,7 +1130,7 @@ const generateRemainingQuestions = async (selfIntroTranscript, { stayOnCurrent =
         // 重试全部失败。绝不用死题库补位：保持桥接题可答，标明来源失败，
         // 让用户决定（等待/重进/检查网络）。生成的题目缺口由用户重试补上，
         // 而不是把八道写死的题冒充 AI 生成结果。
-        toast.error('模型服务异常，请检查 API 配置后重新进入面试或稍后重试。', 6000);
+        toast.error(t('模型服务异常，请检查 API 配置后重新进入面试或稍后重试。'), 6000);
         setQuestionSource("failed");
       }
       setQuestionsReady(true);
@@ -3267,7 +3267,7 @@ visionScorerRef.current.push(landmarks)
         setUploadStatus('');
         setAnswerStartTime(null);
         setAnswerState('idle');
-        toast.info('未检测到有效回答，请重新作答或点击跳过');
+        toast.info(t('未检测到有效回答，请重新作答或点击跳过'));
         return;
       }
 
@@ -3926,7 +3926,7 @@ visionScorerRef.current.push(landmarks)
     // 状态锁检查：题目仍在生成时离开，后台生成请求会变成无人接收的孤儿。
     // 提示一句而不是静默离开——已提交的答案不受影响，但 AI 题目要重进后重新生成。
     if (generationActiveRef.current) {
-      toast.info('题目仍在生成中，离开后本次生成的 AI 题目将作废。', 4500);
+      toast.info(t('题目仍在生成中，离开后本次生成的 AI 题目将作废。'), 4500);
     }
 
     const persist = (async () => {

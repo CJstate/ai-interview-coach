@@ -725,7 +725,7 @@ def pick_general_question(
     interview_type: str = "behavioral",
     role: str = "",
     asked: list[str] | None = None,
-    language: str = "zh",
+    language: str = "en",
     prefer_online: bool = False,
     category: str | None = None,
     avoid_recent: list[str] | None = None,

@@ -177,6 +177,10 @@ export function useLanguage() {
 const DICT = {
   en: {},
   zh: {
+    'Chinese': '中文',
+    'Taiwan Mandarin': '台湾国语',
+    'Cantonese': '粤语',
+    'Offline voice': '离线音色',
     'Delivery & fluency': '表达与流利度',
     'Words per minute': '每分钟词数',
     'Content score': '内容得分',
@@ -763,7 +767,29 @@ const EXTRA_ZH_EN = {
   "题目朗读中…": "Reading question…",
   "暂无可用题目。": "No questions available right now.",
   "尚未检测到您的回答，请作答或点击跳过": "No answer detected yet — please speak or click Skip",
-  "题目总数": "Questions"
+  "题目总数": "Questions",
+  "晓伊": "Xiaoyi",
+  "云健": "Yunjian",
+  "云希": "Yunxi",
+  "云扬": "Yunyang",
+  "云夏": "Yunxia",
+  "曉臻": "HsiaoChen",
+  "曉雨": "HsiaoYu",
+  "雲哲": "YunJhe",
+  "曉佳": "HiuGaai",
+  "曉曼": "HiuMaan",
+  "雲龍": "WanLung",
+  "第": "Attempt",
+  "粤语": "Cantonese",
+  "台湾国语": "Taiwan Mandarin",
+  "普通话": "Mandarin",
+  "离线音色": "Offline voice",
+  "该面试已被删除，正在返回历史页面…": "This interview was deleted. Returning to history…",
+  "题目生成较慢，正在自动重试…": "Question generation is taking a while. Retrying automatically…",
+  "题目已生成。": "Questions generated.",
+  "模型服务异常，请检查 API 配置后重新进入面试或稍后重试。": "LLM service error. Check your API configuration and re-enter the interview, or try again later.",
+  "未检测到有效回答，请重新作答或点击跳过": "No valid answer detected. Please answer again or click Skip.",
+  "题目仍在生成中，离开后本次生成的 AI 题目将作废。": "Questions are still being generated. Leaving now will discard the AI questions being generated."
 }
 
 const ZH_TO_EN = Object.create(null)

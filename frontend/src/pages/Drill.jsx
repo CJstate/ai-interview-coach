@@ -225,7 +225,7 @@ function newId() {
 }
 
 export default function Drill() {
-  const { t, speechLang, changeSpeechLang } = useLanguage();
+  const { t, isZh, speechLang, changeSpeechLang } = useLanguage();
 
   /*
     THE LANGUAGE THE DRILL ACTUALLY USES.
@@ -1940,7 +1940,7 @@ export default function Drill() {
                 label={retryAttempt > 0 ? t('正在重新生成') : t('Preparing your question')}
                 hint={
                   retryAttempt > 0
-                    ? `${t('第')} ${retryAttempt}/${QUESTION_MAX_AUTO_RETRIES} ${t('次尝试')}`
+                    ? isZh ? `${t('第')} ${retryAttempt}/${QUESTION_MAX_AUTO_RETRIES} ${t('次尝试')}` : `Attempt ${retryAttempt}/${QUESTION_MAX_AUTO_RETRIES}`
                     : t('正在为你撰写问题，完成后将自动朗读。')
                 }
               />

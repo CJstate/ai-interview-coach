@@ -480,7 +480,7 @@ async def score_answer(payload: DrillScoreRequest) -> dict:
 
 
 @router.get("/bank")
-async def bank(language: str = "zh") -> dict:
+async def bank(language: str = "en") -> dict:
     """High-frequency general question bank overview (expanded, bilingual)."""
     zh = interview_bank.is_zh(language)
     beh = interview_bank._BEHAVIORAL_ZH if zh else interview_bank._BEHAVIORAL_EN

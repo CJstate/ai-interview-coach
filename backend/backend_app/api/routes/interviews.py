@@ -989,13 +989,13 @@ async def upload_resume(
     # candidate enters the interview room and answers the self-introduction.
     try:
         pregen_role = (effective_role or "").strip() or (
-            ai_bridge.extract_resume_role(text, language=session.language or "zh", use_model=False)
+            ai_bridge.extract_resume_role(text, language=session.language or "en", use_model=False)
             or "this role"
         )
         _start_resume_pregen(
             session_id,
             text,
-            session.language or "zh",
+            session.language or "en",
             session.interview_type or "general",
             pregen_role,
             session.persona,
