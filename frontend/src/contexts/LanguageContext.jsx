@@ -178,8 +178,6 @@ const DICT = {
   en: {},
   zh: {
     'Chinese': '中文',
-    'Taiwan Mandarin': '台湾国语',
-    'Cantonese': '粤语',
     'Offline voice': '离线音色',
     'Delivery & fluency': '表达与流利度',
     'Words per minute': '每分钟词数',
