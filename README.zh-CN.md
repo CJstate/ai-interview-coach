@@ -217,6 +217,26 @@ ai-interview-coach/
 
 ---
 
+---
+
+## Sponsor（请喝杯奶茶）
+
+<details>
+<summary><strong>☕ 请作者喝杯奶茶（微信自愿赞助，支持微信支付）</strong></summary>
+
+<br />
+
+AI Interview Coach **永久免费、MIT 开源**，所有功能不付费也能完整使用。
+如果这个项目帮你拿到了 offer，或者你想表达一点支持，欢迎微信扫码请我喝杯奶茶（自愿赞赏即可，不附带任何商品、服务或功能解锁）。
+
+<p align="center">
+  <img src="docs/sponsor/wechat-sponsor.png" alt="微信收款码 — 自愿赞赏" width="260" />
+</p>
+
+<sub>电脑端用微信「扫一扫」直接扫码；手机端长按图片（或保存到相册后在微信里识别）即可付款。微信支付仅限个人自愿赠与，请认准微信官方支付确认页。</sub>
+
+</details>
+
 ## 参与贡献
 
 请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，欢迎提交 Issue 和 Pull Request。

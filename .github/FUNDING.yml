@@ -1,0 +1,4 @@
+# Custom links appear in the GitHub "Sponsor" button dropdown on the repository home page.
+# Points to the Sponsor section of the README where the WeChat Pay QR code lives.
+custom:
+  - "https://github.com/CJstate/ai-interview-coach#sponsor"

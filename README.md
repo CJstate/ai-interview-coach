@@ -216,6 +216,24 @@ Interactive OpenAPI docs: <http://localhost:8000/docs>
 
 ---
 
+## Sponsor
+
+<details>
+<summary><strong>☕ Sponsor — Buy me a milk tea (WeChat Pay, voluntary)</strong></summary>
+
+<br />
+
+AI Interview Coach is **100% free and MIT-licensed** — every feature works without paying anything.
+If it helped you land an offer or you just want to say thanks, a voluntary milk-tea treat via **WeChat Pay** is always appreciated. Voluntary support only; no goods, services or feature unlocks are provided in return.
+
+<p align="center">
+  <img src="docs/sponsor/wechat-sponsor.png" alt="WeChat Pay QR code — voluntary sponsorship" width="260" />
+</p>
+
+<sub>Scan with the WeChat app, or long-press / save the image on mobile to recognize it. Never scanned QR codes posted on untrusted mirrors — always pay through the official WeChat Pay screen.</sub>
+
+</details>
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Issues and pull requests are welcome.
