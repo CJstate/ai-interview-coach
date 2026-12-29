@@ -226,10 +226,13 @@ def store_nim_api_key(api_key: str) -> bool:
         return False
     NIM_KEY_FILE.parent.mkdir(parents=True, exist_ok=True)
     NIM_KEY_FILE.write_text(api_key, encoding="utf-8")
-    try:  # best-effort: hide the file from casual directory listings
-        import subprocess
+    try:  # best-effort: keep API keys private on disk
+        if os.name == "nt":
+            import subprocess
 
-        subprocess.run(["attrib", "+h", str(NIM_KEY_FILE)], check=False, capture_output=True)
+            subprocess.run(["attrib", "+h", str(NIM_KEY_FILE)], check=False, capture_output=True)
+        else:
+            os.chmod(NIM_KEY_FILE, 0o600)
     except Exception:
         pass
     return True

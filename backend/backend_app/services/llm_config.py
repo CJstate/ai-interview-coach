@@ -106,10 +106,13 @@ def save_config(config: dict[str, Any]) -> dict[str, Any]:
         tmp_path = CONFIG_PATH.with_suffix(".json.tmp")
         tmp_path.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
         tmp_path.replace(CONFIG_PATH)
-        try:  # best effort: keys should not show up in casual directory listings
-            import subprocess
+        try:  # best effort: keep API keys private on disk
+            if os.name == "nt":
+                import subprocess
 
-            subprocess.run(["attrib", "+h", str(CONFIG_PATH)], check=False, capture_output=True)
+                subprocess.run(["attrib", "+h", str(CONFIG_PATH)], check=False, capture_output=True)
+            else:
+                os.chmod(CONFIG_PATH, 0o600)
         except Exception:
             pass
     logger.info("llm config saved to %s", CONFIG_PATH)

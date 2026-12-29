@@ -1,0 +1,8 @@
+# Keep binary and vendored runtime assets accurately classified by GitHub Linguist
+*.wasm binary linguist-vendored
+*.task binary linguist-vendored
+*.obj binary linguist-vendored
+frontend/public/mediapipe-wasm/** linguist-vendored
+frontend/public/models/** linguist-vendored
+docs/screenshots/** linguist-documentation
+docs/sponsor/** linguist-documentation

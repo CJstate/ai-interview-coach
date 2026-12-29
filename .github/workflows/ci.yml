@@ -27,7 +27,7 @@ jobs:
       - run: node src/utils/achievements.check.mjs
 
   backend:
-    name: Backend import check
+    name: Backend compile & tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -42,8 +42,10 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements.txt -r requirements-dev.txt
       - name: Compile & import app
         run: |
           python -m compileall -q backend_app app
           python -c "from backend_app.main import app; print('Routes:', len(app.routes))"
+      - name: Run unit & security contract tests
+        run: python -m pytest -v tests

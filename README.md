@@ -16,9 +16,8 @@ An **open-source, local-first AI mock interview coach** — resume-tailored ques
 [![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
-[![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor)
 
-**[⬇ Download Latest Release](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ Quick Start](#quick-start)** &nbsp;·&nbsp; **[💬 Discussions](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 Report a Bug](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
+**[⬇ Download Latest Release](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ Quick Start](#quick-start)** &nbsp;·&nbsp; **[🏗 Architecture](docs/ARCHITECTURE.md)** &nbsp;·&nbsp; **[💬 Discussions](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 Report a Bug](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
 
 </div>
 
@@ -33,16 +32,18 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 ## Table of contents
 
 - [Preview](#preview)
+- [Architecture](#architecture)
 - [Why try it](#why-try-it)
 - [Tech stack](#tech-stack)
 - [Quick start](#quick-start)
+- [Testing & verification](#testing--verification)
 - [Configure an AI provider](#configure-an-ai-provider)
 - [Environment variables](#environment-variables)
 - [Security model](#security-model)
 - [Project layout](#project-layout)
 - [API overview](#api-overview)
+- [Roadmap](#roadmap)
 - [Community & support](#community--support)
-- [Sponsor](#sponsor)
 - [License](#license)
 
 ---
@@ -56,6 +57,24 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 | AI Ideal Answer Rewrite (STAR breakdown) | Live progress Dashboard |
 |---|---|
 | ![AI Ideal Answer Rewrite](docs/screenshots/report-rewrite.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+---
+
+## Architecture
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="AI Interview Coach local-first architecture and privacy boundaries" width="100%" />
+</p>
+
+See **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** for data flow, SQLite WAL concurrency tuning, streaming TTS priority queue internals, and trust boundaries.
+
+| Capability | Closed-source interview SaaS | Plain ChatGPT wrapper | AI Interview Coach |
+|---|---|---|---|
+| Resume-tailored + follow-up questions | Usually paid | Manual prompting | **Built-in (PDF / DOCX / TXT)** |
+| Local Whisper ASR + WPM / filler telemetry | Cloud upload | None | **Local CPU (`faster-whisper`)** |
+| 468-pt facial & gaze telemetry | Cloud upload / none | None | **In-browser MediaPipe WASM** |
+| BYOK / fully offline LLM | Locked | Single vendor | **22+ presets + Ollama / LM Studio** |
+| Cost & license | Subscription | Per-token / app | **Free & MIT** |
 
 ---
 
@@ -122,7 +141,17 @@ On macOS / Linux (after running `chmod +x setup.sh start.sh`):
 ./start.sh     # starts backend_app.main:app on 127.0.0.1:8000 and Vite on 5173
 ```
 
-### Option B — Manual commands
+### Option B — Docker Compose
+
+Run the full stack in isolated containers bound to loopback (`127.0.0.1:5173` and `127.0.0.1:8000`):
+
+```bash
+docker compose up --build
+```
+
+Pass `WHISPER_MODEL=small` (for Chinese + English interviews) or your provider API key as environment variables — or configure keys directly in **Settings** after opening **<http://localhost:5173>**.
+
+### Option C — Manual commands
 
 ```bash
 # Terminal 1 — backend (run inside backend/)
@@ -149,6 +178,27 @@ On first run:
 - SQLite tables are created automatically in `data/interview_coach.db` (at the repository root).
 - The MediaPipe server-side face model (`backend/models/face_landmarker.task`) downloads once on first server-side analysis.
 - The faster-whisper model downloads once into `backend/.cache/huggingface/`. The code default is `base.en` (English only); for **Chinese or mixed-language interviews**, set `WHISPER_MODEL=small` (or `base`) in `backend/.env`.
+
+---
+
+## Testing & verification
+
+All backend tests run **offline with an isolated temporary SQLite DB** — no API keys, no internet, and no model downloads required.
+
+```bash
+# Backend API, security middleware, URL validation, config & TTS regression tests
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -v tests
+# (also compatible with stdlib: python -m unittest discover -s tests -v)
+
+# Frontend lint, production build & checks
+cd ../frontend
+npm run lint
+npm run build
+npm run verify
+node src/utils/achievements.check.mjs
+```
 
 ---
 
@@ -246,6 +296,15 @@ Interactive OpenAPI docs: <http://localhost:8000/docs>
 | `GET/POST /api/llm/*` | Provider registry, model discovery, test connection, active config |
 | `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge neural TTS (buffered / streaming MSE audio, `prefetch` flag supported) |
 | `GET /api/tts/diagnose` | Live Edge TTS connectivity probe |
+
+---
+
+## Roadmap
+
+- Decompose `backend_app/services/ai_bridge.py` and `frontend/src/components/Interview/InterviewSession.jsx` into smaller, single-responsibility modules.
+- Retire the legacy `backend/app/main.py` entry point once shared services move under `backend_app/core/`.
+- Add Playwright end-to-end tests covering Setup → Drill → Report flows with mocked LLM fixtures.
+- Exportable Markdown / JSON rubric packs for team-specific interview loops.
 
 ---
 

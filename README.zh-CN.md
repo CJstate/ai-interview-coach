@@ -16,9 +16,8 @@
 [![Python 3.10–3.11](https://img.shields.io/badge/Python-3.10–3.11-3776AB?logo=python&logoColor=white)](backend/requirements.txt)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](frontend/package.json)
 [![Stars](https://img.shields.io/github/stars/CJstate/ai-interview-coach?style=social)](https://github.com/CJstate/ai-interview-coach/stargazers)
-[![Buy Me a Milk Tea](https://img.shields.io/badge/☕_Buy_me_a_milk_tea-FFDD00?logo=buy-me-a-coffee&logoColor=black)](#sponsor请喝杯奶茶)
 
-**[⬇ 下载最新版本](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ 快速开始](#快速开始)** &nbsp;·&nbsp; **[💬 讨论交流](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 提交反馈](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
+**[⬇ 下载最新版本](https://github.com/CJstate/ai-interview-coach/releases/latest)** &nbsp;·&nbsp; **[⚡ 快速开始](#快速开始)** &nbsp;·&nbsp; **[🏗 架构设计](docs/ARCHITECTURE.md)** &nbsp;·&nbsp; **[💬 讨论交流](https://github.com/CJstate/ai-interview-coach/discussions)** &nbsp;·&nbsp; **[🐛 提交反馈](https://github.com/CJstate/ai-interview-coach/issues/new/choose)**
 
 </div>
 
@@ -33,16 +32,18 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 ## 目录
 
 - [界面预览](#界面预览)
+- [架构设计](#架构设计)
 - [为什么选择它](#为什么选择它)
 - [技术栈](#技术栈)
 - [快速开始](#快速开始)
+- [测试与校验](#测试与校验)
 - [配置 AI 服务商](#配置-ai-服务商)
 - [环境变量](#环境变量)
 - [安全模型](#安全模型)
 - [项目目录结构](#项目目录结构)
 - [API 概览](#api-概览)
+- [演进路线图](#演进路线图)
 - [社区与支持](#社区与支持)
-- [Sponsor（请喝杯奶茶）](#sponsor请喝杯奶茶)
 - [许可证](#许可证)
 
 ---
@@ -56,6 +57,24 @@ https://github.com/user-attachments/assets/28691215-c6e7-499d-ac92-17db5fa057c7
 | AI 高分示范改写（STAR 拆解） | 真实成长数据看板 |
 |---|---|
 | ![AI Ideal Answer Rewrite](docs/screenshots/report-rewrite.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+---
+
+## 架构设计
+
+<p align="center">
+  <img src="docs/architecture.svg" alt="AI Interview Coach 本地优先架构与隐私边界图" width="100%" />
+</p>
+
+完整的数据流、SQLite WAL 并发调优、流式 TTS 优先级队列及隐私边界说明见 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**。
+
+| 能力维度 | 闭源付费模拟面试工具 | 简单 ChatGPT 套壳 | AI Interview Coach |
+|---|---|---|---|
+| 简历定向出题与动态追问 | 多为付费功能 | 需手动粘贴 Prompt | **内置（支持 PDF / DOCX / TXT）** |
+| 本地 Whisper 语音识别 + 语速 / 填充词统计 | 上传至云端 | 无 | **本地 CPU（`faster-whisper`）** |
+| 468 点面部关键点与视线分析 | 上传云端 / 无 | 无 | **浏览器端 MediaPipe WASM** |
+| BYOK / 完全离线模型 | 厂商锁定 | 单一供应商 | **22+ 预设 + Ollama / LM Studio** |
+| 成本与协议 | 订阅付费 | 按 Token / 付费 | **完全免费 & MIT 开源** |
 
 ---
 
@@ -122,7 +141,17 @@ macOS / Linux（先执行 `chmod +x setup.sh start.sh`）：
 ./start.sh     # 启动后端 backend_app.main:app（127.0.0.1:8000）与前端 Vite（5173）
 ```
 
-### 方式 B —— 手动命令启动
+### 方式 B —— Docker Compose 一键启动
+
+容器默认仅绑定本机回环地址（`127.0.0.1:5173` 与 `127.0.0.1:8000`）：
+
+```bash
+docker compose up --build
+```
+
+中文或中英混合面试可通过环境变量设置 `WHISPER_MODEL=small`；API Key 可启动后直接在 **设置** 页面填写。
+
+### 方式 C —— 手动命令启动
 
 ```bash
 # 终端 1 —— 后端（在 backend/ 目录下执行）
@@ -149,6 +178,27 @@ npm run dev
 - SQLite 数据表会自动创建在 `data/interview_coach.db`（仓库根目录下的 `data/`）。
 - 服务端人脸关键点模型（`backend/models/face_landmarker.task`）会在首次服务端视觉分析时自动下载一次。
 - `faster-whisper` 模型会自动下载到 `backend/.cache/huggingface/`。代码默认模型为 `base.en`（仅英文）；如果进行**中文或中英混合面试**，请在 `backend/.env` 中设置 `WHISPER_MODEL=small`（或 `base`）。
+
+---
+
+## 测试与校验
+
+所有后端测试均在**隔离的临时 SQLite 数据库下完全离线运行**——无需 API Key、无需联网、无需下载模型：
+
+```bash
+# 后端 API、安全中间件、URL 校验、配置脱敏与 TTS 回归测试
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest -v tests
+# （也支持标准库直接运行：python -m unittest discover -s tests -v）
+
+# 前端 Lint、生产构建与拓扑校验
+cd ../frontend
+npm run lint
+npm run build
+npm run verify
+node src/utils/achievements.check.mjs
+```
 
 ---
 
@@ -247,6 +297,15 @@ ai-interview-coach/
 | `GET/POST /api/llm/*` | 服务商列表、模型发现、连接测试、当前激活配置 |
 | `POST /api/tts/edge` / `/api/tts/edge/stream` | Edge 神经语音合成（缓冲返回 / MSE 流式音频，支持 `prefetch` 预取） |
 | `GET /api/tts/diagnose` | Edge TTS 连通性实时探测 |
+
+---
+
+## 演进路线图
+
+- 拆分巨型模块 `backend_app/services/ai_bridge.py` 与 `frontend/src/components/Interview/InterviewSession.jsx` 为职责清晰的独立子模块。
+- 在共享服务迁入 `backend_app/core/` 后下线遗留入口 `backend/app/main.py`。
+- 增加基于 Mock LLM 的 Playwright 端到端测试，覆盖 Setup → Drill → Report 全链路。
+- 支持可导出的自定义岗位评分 Rubric（Markdown / JSON）。
 
 ---
 

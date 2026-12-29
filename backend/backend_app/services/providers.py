@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import re
 
+from urllib.parse import urlparse
+
 _CHAT_SUFFIX_RE = re.compile(r"/chat/completions/?$", re.IGNORECASE)
+_ALLOWED_BASE_SCHEMES = {"http", "https"}
 
 
 def normalize_base_url(url: str | None) -> str:
@@ -24,6 +27,21 @@ def normalize_base_url(url: str | None) -> str:
         return ""
     cleaned = _CHAT_SUFFIX_RE.sub("", cleaned)
     return cleaned.rstrip("/")
+
+
+def validate_base_url(url: str | None) -> str:
+    """Normalize and validate that a provider base URL uses http(s) with a host."""
+    cleaned = normalize_base_url(url)
+    if not cleaned:
+        raise ValueError("base_url must not be empty")
+    if any(ch.isspace() or ord(ch) < 32 for ch in cleaned):
+        raise ValueError("base_url must not contain whitespace or control characters")
+    parsed = urlparse(cleaned)
+    if parsed.scheme.lower() not in _ALLOWED_BASE_SCHEMES:
+        raise ValueError(f"base_url scheme must be http or https, got {parsed.scheme!r}")
+    if not parsed.netloc or not parsed.hostname:
+        raise ValueError("base_url must include a hostname")
+    return cleaned
 
 
 PROVIDERS: dict[str, dict] = {

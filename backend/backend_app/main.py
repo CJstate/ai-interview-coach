@@ -9,6 +9,7 @@ hardcoded placeholders.
 """
 
 # --- Runtime environment MUST be configured before any heavy import happens ------
+from contextlib import asynccontextmanager
 import logging
 import os
 import re
@@ -74,11 +75,25 @@ Base.metadata.create_all(bind=engine)
 from backend_app.database.migrations import run_lightweight_migrations
 MIGRATION_REPORT = run_lightweight_migrations(engine)
 
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    from backend_app.services import ai_bridge
+
+    logger = logging.getLogger("backend_app")
+    added = {table: cols for table, cols in MIGRATION_REPORT.items() if cols}
+    logger.info("SQLite schema migrated: %s", added or "already up to date")
+    logger.info("Video storage: %s", VIDEOS_DIR)
+    logger.info("Whisper model: %s (HF_HOME=%s)", ai_bridge.get_whisper_model_name(), os.environ["HF_HOME"])
+    logger.info("LLM key configured: %s", "yes" if ai_bridge.resolve_nim_api_key() else "no")
+    yield
+
+
 # Initialize FastAPI app
 app = FastAPI(
     title="AI Interview Coach API",
     description="Backend API for AI-powered interview coaching",
-    version="1.1.0"
+    version="1.1.0",
+    lifespan=_lifespan,
 )
 
 # Configure CORS for the Vite dev server.
@@ -258,23 +273,9 @@ app.include_router(reports.router, prefix="/api/reports", tags=["Reports"])
 app.include_router(llm.router, prefix="/api/llm", tags=["LLM Providers"])
 app.include_router(tts.router, prefix="/api", tags=["TTS"])
 
-# v36 additive routers. Both are NEW; no existing endpoint was touched or renamed.
+# Additive feature routers.
 app.include_router(resume_insights.router, prefix="/api/resume-insights", tags=["Resume Insights"])
 app.include_router(drill.router, prefix="/api/drill", tags=["Drill"])
-
-
-@app.on_event("startup")
-async def _log_runtime_configuration() -> None:
-    import logging
-
-    from backend_app.services import ai_bridge
-
-    logger = logging.getLogger("backend_app")
-    added = {table: cols for table, cols in MIGRATION_REPORT.items() if cols}
-    logger.info("SQLite schema migrated: %s", added or "already up to date")
-    logger.info("Video storage: %s", VIDEOS_DIR)
-    logger.info("Whisper model: %s (HF_HOME=%s)", ai_bridge.get_whisper_model_name(), os.environ["HF_HOME"])
-    logger.info("NVIDIA NIM key: %s", "configured" if ai_bridge.resolve_nim_api_key() else "MISSING")
 
 
 @app.get("/")

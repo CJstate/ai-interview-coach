@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: ai-interview-coach-backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: sqlite:///./data/interview_coach.db
+      WHISPER_MODEL: ${WHISPER_MODEL:-base.en}
+      ALLOWED_HOSTS: localhost,127.0.0.1,[::1],backend
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    volumes:
+      - ./data:/app/data
+      - coach_hf_cache:/app/backend/.cache
+      - coach_models:/app/backend/models
+      - coach_backend_data:/app/backend/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: ai-interview-coach-frontend
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  coach_hf_cache:
+  coach_models:
+  coach_backend_data:

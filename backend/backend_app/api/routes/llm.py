@@ -302,10 +302,11 @@ async def list_providers():
 async def create_custom_provider(payload: CreateCustomProviderRequest):
     """Create or update a named custom OpenAI-compatible provider."""
     try:
+        validated_url = providers_registry.validate_base_url(payload.base_url)
         created = await asyncio.to_thread(
             llm_config.add_custom_provider,
             label=payload.label,
-            base_url=payload.base_url,
+            base_url=validated_url,
             api_key=payload.api_key or "",
             default_model=payload.default_model or "",
             models=payload.models,
@@ -335,11 +336,16 @@ async def configure_provider(provider_id: str, payload: ConfigureProviderRequest
     """Store an API key and/or base URL / headers for a provider."""
     _require_provider(provider_id)
     try:
+        validated_url = (
+            providers_registry.validate_base_url(payload.base_url)
+            if payload.base_url is not None and payload.base_url.strip() != ""
+            else payload.base_url
+        )
         result = await asyncio.to_thread(
             llm_config.set_provider_key,
             provider_id,
             api_key=payload.api_key,
-            base_url=payload.base_url,
+            base_url=validated_url,
             models=payload.models,
             headers=payload.headers,
             requires_key=payload.requires_key,
